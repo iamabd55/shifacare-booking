@@ -1,0 +1,63 @@
+.panel { display: grid; justify-items: start; gap: 14px; padding: 20px 0; }
+.header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px 24px; width: 100%; }
+.header h2 { margin: 0 0 4px; }
+.header h2 svg { color: var(--green); }
+.header p, .scope, .availability { color: var(--muted); }
+.panel p { margin: 0; }
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  margin: 0;
+  border-block: 1px solid var(--line);
+}
+
+.figures div { display: flex; flex-direction: column-reverse; gap: 4px; padding: 12px 8px 12px 0; }
+.figures dt { font-size: 0.875rem; line-height: 1.2; color: var(--muted); }
+.figures dd { margin: 0; font-size: clamp(1.65rem, 6vw, 2.4rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.availability { font-size: 0.9375rem; }
+
+.form { display: grid; justify-items: start; gap: 10px; width: 100%; max-width: 34rem; }
+.form label { width: 100%; }
+.form textarea { width: 100%; resize: vertical; }
+
+.quiet,
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-weight: 500;
+  transition: transform 200ms var(--ease);
+}
+
+.primary { border-color: var(--green); background: var(--green); color: var(--white); }
+.quiet { background: var(--white); color: var(--black); }
+.answer { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.answer h3 { margin: 0; font-size: 1rem; font-weight: 600; }
+.answer ul { margin: 0; padding-left: 20px; list-style: disc; }
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--black);
+  color: var(--white);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:not(:disabled):hover { background: var(--green-dark); transform: translateY(-1px); }
+  .quiet:hover { background: var(--green-tint); transform: translateY(-1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary, .quiet { transition: none; }
+  .primary:not(:disabled):hover, .quiet:hover { transform: none; }
+}

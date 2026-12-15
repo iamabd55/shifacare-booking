@@ -1,0 +1,132 @@
+.dialog {
+  width: min(28rem, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: var(--black);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.dialog[open] { animation: arrive 650ms var(--ease) both; }
+
+.dialog::backdrop { background: rgb(11 13 12 / 0.55); }
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px 8px 24px;
+}
+
+.header h2 { margin: 0; }
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  transition: transform 200ms var(--ease);
+}
+
+.visit { display: grid; gap: 4px; padding: 4px 24px 24px; }
+.visit p { margin: 0; overflow-wrap: anywhere; }
+.reference { font-size: 0.875rem; color: var(--green-dark); font-weight: 600; }
+.doctor { font-size: clamp(1.35rem, 4.8vw, 1.75rem); line-height: 1.15; }
+.patient { color: var(--muted); }
+
+.stub {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  border-top: 1px dashed var(--line);
+  padding: 8px 24px 24px;
+}
+
+.stub::before,
+.stub::after {
+  position: absolute;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  content: "";
+}
+
+.stub::before { left: -9px; }
+.stub::after { right: -9px; }
+
+.qr { display: block; width: min(100%, 208px); height: auto; color: var(--black); }
+.stub p { margin: 0; color: var(--muted); text-align: center; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  background: var(--green);
+  color: var(--white);
+  font-weight: 500;
+  transition: transform 200ms var(--ease);
+}
+
+.waiting { margin: 0; padding: 12px 24px 24px; color: var(--muted); }
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 24px 24px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--black);
+  color: var(--white);
+}
+
+.verify { width: min(100% - 40px, 40rem); margin: auto; padding: 28px 0 64px; }
+.verify > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); font-weight: 500; }
+.verification { display: grid; justify-items: start; gap: 18px; padding-top: clamp(28px, 8vw, 72px); }
+.verification p { margin: 0; color: var(--muted); }
+
+.valid,
+.invalid {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(2.5rem, 8vw, 4.25rem);
+  line-height: 1;
+}
+
+.valid { color: var(--green-dark); }
+.invalid { padding: 14px 18px; border-radius: var(--radius); background: var(--black); color: var(--white); }
+.valid svg, .invalid svg { width: 0.7em; height: 0.7em; }
+.details { display: grid; gap: 12px; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); }
+.details dt { color: var(--muted); font-size: 0.875rem; }
+.details dd { overflow-wrap: anywhere; }
+.receptionNote a { color: var(--green-dark); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover { background: var(--green-tint); transform: translateY(-1px); }
+  .button:hover { background: var(--green-dark); transform: translateY(-1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] { animation: none; }
+  .button, .close { transition: none; }
+  .button:hover, .close:hover { transform: none; }
+}
