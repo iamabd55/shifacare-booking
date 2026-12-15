@@ -6,6 +6,7 @@ import { ChatMessageView, Steps } from "@/components/ChatMessageView";
 import { ClinicHeader, type Me } from "@/components/ClinicHeader";
 import { LiveSchedule } from "@/components/LiveSchedule";
 import { clinicDateLabel } from "@/lib/clinic";
+import { VoiceInput } from "@/components/VoiceInput";
 import { getJson, postJson, readEvents } from "@/lib/client";
 import type { Appointment, ChatMessage, Proposal } from "@/lib/types";
 
@@ -162,6 +163,8 @@ export default function PatientPage() {
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(input); }
               }} />
+            <VoiceInput disabled={busy} onError={(text) => setError({ text })}
+              onText={(text) => { setError(null); setInput((old) => `${old} ${text}`.trim().slice(0, 500)); composer.current?.focus(); }} />
             <button className="button" disabled={busy || !input.trim()}><SendHorizontal size={18} aria-hidden /> Send</button>
           </form>
         </section>
