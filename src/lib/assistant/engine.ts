@@ -123,7 +123,12 @@ export function createEngine(
       });
       return { message, appointmentsChanged };
     }
-    if (emergency(text)) return reply(r.emergency, "emergency");
+    // An emergency drops any waiting booking, so a later "ok" cannot confirm it.
+    const urgent = async () => {
+      if (pending) await db.cancelProposal(id, pending.id);
+      return reply(r.emergency, "emergency", {});
+    };
+    if (emergency(text)) return urgent();
     // Plain yes/no is matched here in code. The AI's opinion never confirms a change.
     const yes = isYes(text);
     const no = (!!pending && /^cancel[.!]*$/i.test(text)) || isNo(text);
@@ -177,7 +182,7 @@ export function createEngine(
           });
     source = parsed.source;
     const x = parsed.data;
-    if (x.intent === "emergency") return reply(r.emergency, "emergency");
+    if (x.intent === "emergency") return urgent();
     if (x.intent === "privacy") return reply(r.privacy + "\n" + (await own()), "warning");
     if (x.intent === "list") return reply(await own());
     const newDetails = x.targetDate || x.targetTime || x.doctor || x.sameTime || x.sourceDate || x.sourceTime;
