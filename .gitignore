@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.agent-logs/
+node_modules/
+.next/
+dist/
+.venv/
+__pycache__/
+*.log
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+.pglite/

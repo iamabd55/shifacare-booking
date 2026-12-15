@@ -1,0 +1,45 @@
+import { ArrowRight, Check, CircleHelp, X } from "lucide-react";
+import { shortDate } from "@/lib/clinic";
+import type { Proposal, Slot } from "@/lib/types";
+
+const TITLES = { book: "New appointment", reschedule: "Move appointment", cancel: "Cancel appointment" };
+const CLOSED = {
+  CONFIRMED: "Confirmed", CANCELLED: "Not confirmed. Nothing was changed.",
+  SUPERSEDED: "Replaced by a newer request.", EXPIRED: "No longer available. Nothing was changed.",
+};
+
+const when = (slot: Slot) => shortDate(slot.date, slot.time);
+
+export function ProposalCard({ proposal, busy, onDecide }: {
+  proposal: Proposal; busy: boolean; onDecide: (decision: "confirm" | "cancel") => void;
+}) {
+  const { action, current, target, status } = proposal;
+  return (
+    <div className={`proposal ${status === "PENDING" ? "pending" : ""}`}>
+      <div className="proposal-title">
+        {status === "PENDING" && <CircleHelp size={18} aria-hidden />}
+        {TITLES[action]} <span>{proposal.doctorName}</span>
+      </div>
+      <div className="proposal-times">
+        {current && <div className={action === "book" ? "" : "old"}><small>Current</small>{when(current)}</div>}
+        {current && target && <ArrowRight size={18} aria-label="to" />}
+        {target && <div className="new"><small>New</small>{when(target)}</div>}
+      </div>
+      {status === "PENDING" ? (
+        <>
+          <div className="row">
+            <button className="button" disabled={busy} onClick={() => onDecide("confirm")}>
+              <Check size={17} aria-hidden /> {busy ? "Saving..." : "Confirm"}
+            </button>
+            <button className="button quiet" disabled={busy} onClick={() => onDecide("cancel")}>
+              <X size={17} aria-hidden /> Cancel
+            </button>
+          </div>
+          <small>Nothing changes until you confirm.</small>
+        </>
+      ) : (
+        <small className={status === "CONFIRMED" ? "confirmed" : ""}>{CLOSED[status]}</small>
+      )}
+    </div>
+  );
+}
