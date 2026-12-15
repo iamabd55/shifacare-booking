@@ -13,7 +13,9 @@ Run: `agents/run.sh <role> "task"`. Follow up in the same context: `agents/run.s
 - Use Bash `run_in_background` for anything long, and keep working meanwhile. At most 3 agents at once, never two on the same file.
 - Agents do not see this chat. Each task states the goal, the files it may edit, the contract, and how to check it is done.
 - Do a one-line command or tiny edit yourself: delegating it costs more than doing it.
-- Do not use Claude subagents for this work unless the user asks.
+- UI design work goes to an Opus 5.5 high subagent (the user asked for this). Otherwise no Claude subagents unless the user asks.
+- Design rules are in DESIGN.md.
+- Raise effort for one task with `EFFORT=high agents/run.sh astra "..."`.
 
 ## Approval gate for code
 1. Commit a checkpoint, then `luna` implements.

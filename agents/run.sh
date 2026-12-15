@@ -16,6 +16,7 @@ case "$role" in
   resume) sid="${1:?session id}"; shift ;;
   *) echo "unknown role: $role" >&2; exit 2 ;;
 esac
+effort="${EFFORT:-$effort}" # optional override: EFFORT=high agents/run.sh astra "..."
 task="${1:-$(cat)}"
 mkdir -p .agent-logs
 base=".agent-logs/$(date +%H%M%S)-$role-$$"
