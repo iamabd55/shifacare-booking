@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRightLeft, CalendarCheck, CalendarClock, CalendarPlus, Languages, MessageCircle, RotateCcw, Search, SendHorizontal, ShieldCheck, Siren, X } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, CalendarCheck, CalendarClock, CalendarPlus, Languages, MessageCircle, RotateCcw, Search, SendHorizontal, ShieldCheck, Siren, X } from "lucide-react";
 import { AppointmentList, daysUntil } from "@/components/AppointmentList";
 import { ChatMessageView, Steps } from "@/components/ChatMessageView";
 import { ClinicHeader, type Me } from "@/components/ClinicHeader";
@@ -124,9 +124,8 @@ export default function PatientPage() {
         <section className="welcome-strip">
           <div>
             <h1>Assalam o Alaikum, {me.user.name.split(" ")[0]}</h1>
-            <p>{next ? <>Your next visit is with <strong>{next.doctorName}</strong> on <strong>{clinicDateLabel(next.date)} at {next.time}</strong>.</> : "You have no upcoming visits. When would you like to come in?"}</p>
+            <p>{next ? <>Your next visit is with <strong>{next.doctorName}</strong> on <strong>{clinicDateLabel(next.date)} at {next.time}</strong> ({daysUntil(next.date, me.clinicDate.iso).toLowerCase()}).</> : "You have no upcoming visits. When would you like to come in?"}</p>
           </div>
-          {next && <div className="next-visit"><CalendarCheck size={22} aria-hidden /><strong>{daysUntil(next.date, me.clinicDate.iso)}</strong></div>}
           <div className="quick-actions">
             {ACTIONS.map(({ icon: Icon, label, text }) => <button key={label} onClick={() => startMessage(text)}><Icon size={20} aria-hidden /> {label}</button>)}
           </div>
@@ -136,10 +135,11 @@ export default function PatientPage() {
           <div className="messages" ref={scroller} aria-live="polite">
             {!messages.length && !sending && (
               <div className="welcome">
+                <span className="welcome-icon"><MessageCircle size={30} aria-hidden /></span>
                 <h2>What do you need?</h2>
                 <p className="muted">Write it in your own words, or try one of these.</p>
-                <div className="options">
-                  {EXAMPLES.map((example) => <button key={example} onClick={() => send(example)}>{example}</button>)}
+                <div className="examples">
+                  {EXAMPLES.map((example) => <button key={example} onClick={() => send(example)}>{example} <ArrowRight size={17} aria-hidden /></button>)}
                 </div>
               </div>
             )}

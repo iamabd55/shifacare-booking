@@ -48,7 +48,7 @@ export function LiveSchedule({ version, onPick, nameAt }: {
               </button>
             ))}
           </div>
-          <div className="schedule-days" tabIndex={0} aria-label={`Slots for ${doctor.name}`}>
+          <div className="schedule-days" key={doctorId} tabIndex={0} aria-label={`Slots for ${doctor.name}`}>
             {schedule.days.map(({ date, slots }, index) => {
               const [name, number, month] = clinicDateLabel(date).split(" ");
               return (
