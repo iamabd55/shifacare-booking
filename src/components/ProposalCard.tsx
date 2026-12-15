@@ -16,14 +16,14 @@ export function ProposalCard({ proposal, busy, onDecide }: {
 }) {
   const { action, current, target, status } = proposal;
   return (
-    <div className={`proposal ${status === "PENDING" ? "pending" : ""}`}>
+    <div className={`proposal-card ${status === "PENDING" ? "pending" : ""}`}>
       <div className="proposal-title">
-        <DoctorIcon id={proposal.doctorId} size={17} /> {TITLES[action]} <span>{proposal.doctorName}</span>
+        <DoctorIcon id={proposal.doctorId} /> {TITLES[action]} <span>{proposal.doctorName}</span>
       </div>
       <div className="proposal-times">
-        {current && <div className={action === "book" ? "" : "old"}><small>Current</small>{when(current)}</div>}
+        {current && <div className={action === "book" ? "" : "old"}><small>Current</small><span>{when(current)}</span></div>}
         {current && target && <ArrowRight size={18} aria-label="to" />}
-        {target && <div className="new"><small>New</small>{when(target)}</div>}
+        {target && <div className="new"><small>New</small><span>{when(target)}</span></div>}
       </div>
       {status === "PENDING" ? (
         <>
@@ -38,7 +38,7 @@ export function ProposalCard({ proposal, busy, onDecide }: {
           <small>Nothing changes until you confirm.</small>
         </>
       ) : (
-        <small className={status === "CONFIRMED" ? "confirmed" : ""}>{CLOSED[status]}</small>
+        <small className={status === "CONFIRMED" ? "confirmed" : ""}>{status === "CONFIRMED" && <Check size={15} aria-hidden />}{CLOSED[status]}</small>
       )}
     </div>
   );

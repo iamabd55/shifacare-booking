@@ -1,8 +1,8 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import { Albert_Sans } from "next/font/google";
 
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
+const albert = Albert_Sans({ subsets: ["latin"], variable: "--font-albert" });
 
 export const metadata: Metadata = {
   title: "ShifaCare Family Clinic",
@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={figtree.variable}><body>{children}</body></html>;
+  return <html lang="en" className={albert.variable}><body>{children}</body></html>;
 }

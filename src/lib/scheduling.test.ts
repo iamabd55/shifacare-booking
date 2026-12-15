@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 
 process.env.DATABASE_URL = "postgres://postgres:postgres@127.0.0.1:5433/postgres";
 
+let proposeVisit: typeof import("./visits").proposeVisit;
 let s: typeof import("./scheduling");
 let database: typeof import("./db");
 let seed: typeof import("./seed");
@@ -13,6 +14,7 @@ const friday = { date: "2026-12-18", time: "11:00" };
 
 before(async () => {
   [s, database, seed] = await Promise.all([import("./scheduling"), import("./db"), import("./seed")]);
+  ({ proposeVisit } = await import("./visits"));
   await database.db().query(await readFile("db/schema.sql", "utf8"));
   await seed.seedAccounts();
   for (const row of (await database.db().query("SELECT id, email FROM users")).rows) ids[row.email.split("@")[0]] = row.id;
@@ -106,4 +108,65 @@ test("the live schedule hides who booked a slot", async () => {
   assert.deepEqual(at("2026-12-16", "kashif", "16:00"), { time: "16:00", status: "booked" });
   assert.equal(at("2026-12-18", "nadia", "11:00")?.status, "free");
   assert.equal(days.find((d) => d.date === "2026-12-19")!.slots.nadia.length, 0);
+});
+
+test("a foreign appointment is indistinguishable from a missing appointment", async () => {
+  const [visit] = await s.getMyAppointments(ids.bilal);
+  const missing = { status: 404, message: "Appointment not found." };
+  await assert.rejects(s.getMyVisits(ids.hira, visit.id), missing);
+  await assert.rejects(s.getMyVisits(ids.hira, crypto.randomUUID()), missing);
+  await assert.rejects(proposeVisit(ids.hira, { action: "cancel", appointmentId: visit.id }), missing);
+});
+
+test("manual review uses the original doctor and records only confirmed changes", async () => {
+  const [visit] = await s.getMyAppointments(ids.bilal);
+  const move = await proposeVisit(ids.bilal, {
+    action: "reschedule", doctorId: "kashif", appointmentId: visit.id, ...friday,
+  });
+  assert.equal(move.doctorId, visit.doctorId);
+  assert.deepEqual(await s.getMyAppointments(ids.bilal), [visit]);
+  assert.deepEqual((await s.getMyVisits(ids.bilal))[0].changes, []);
+  assert.ok((await s.confirmProposal(ids.bilal, move.id)).ok);
+
+  const cancel = await proposeVisit(ids.bilal, { action: "cancel", appointmentId: visit.id });
+  assert.equal((await s.getMyAppointments(ids.bilal))[0].date, friday.date);
+  assert.ok((await s.confirmProposal(ids.bilal, cancel.id)).ok);
+  assert.deepEqual(await s.getMyAppointments(ids.bilal), []);
+  const [past] = await s.getMyVisits(ids.bilal, visit.id);
+  assert.equal(past.status, "CANCELLED");
+  assert.equal(past.canChange, false);
+  assert.deepEqual(past.changes.map((c) => [c.action, c.old, c.new]), [
+    ["RESCHEDULED", { date: visit.date, time: visit.time }, friday],
+    ["CANCELLED", friday, null],
+  ]);
+});
+
+test("manual booking rejects a taken slot and offers real alternatives", async () => {
+  const [visit] = await s.getMyAppointments(ids.bilal);
+  const request = { action: "book", doctorId: visit.doctorId, date: visit.date, time: visit.time };
+  await assert.rejects(proposeVisit(ids.hira, request), {
+    status: 409, alternatives: await s.findAlternatives(visit.doctorId, visit.date, visit.time),
+  });
+  assert.equal(await s.getPendingProposal(ids.hira), null);
+  const proposal = await proposeVisit(ids.hira, { ...request, ...friday });
+  assert.deepEqual(await s.getMyAppointments(ids.hira), []);
+  assert.ok((await s.confirmProposal(ids.hira, proposal.id)).ok);
+  assert.equal((await s.getMyVisits(ids.hira))[0].changes[0].action, "BOOKED");
+});
+
+test("manual review rejects invalid, identical, busy and closed slots", async () => {
+  const [visit] = await s.getMyAppointments(ids.bilal);
+  const request = { action: "book", doctorId: "amna", date: visit.date, time: "11:30" };
+  await assert.rejects(proposeVisit(ids.bilal, { ...request, patientId: ids.hira }), { status: 400 });
+  await assert.rejects(proposeVisit(ids.bilal, { ...request, date: "2026-02-30" }), { status: 400 });
+  await assert.rejects(proposeVisit(ids.bilal, { ...request, date: "2026-12-19" }), { status: 409 });
+  await assert.rejects(proposeVisit(ids.bilal, {
+    action: "reschedule", appointmentId: visit.id, date: visit.date, time: visit.time,
+  }), { status: 409, message: "That’s already your appointment time." });
+  const booked = await proposeVisit(ids.bilal, request);
+  assert.ok((await s.confirmProposal(ids.bilal, booked.id)).ok);
+  await assert.rejects(proposeVisit(ids.bilal, { ...request, doctorId: "nadia" }), {
+    status: 409, message: "You already have an appointment at this time.",
+  });
+  await seed.resetDemo();
 });

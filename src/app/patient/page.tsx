@@ -1,36 +1,37 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowRightLeft, CalendarCheck, CalendarClock, CalendarPlus, Languages, MessageCircle, RotateCcw, Search, SendHorizontal, ShieldCheck, Siren, X } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, CalendarPlus, RotateCcw, Search, SendHorizontal } from "lucide-react";
 import { AppointmentList, daysUntil } from "@/components/AppointmentList";
 import { ChatMessageView, Steps } from "@/components/ChatMessageView";
-import { ClinicHeader, type Me } from "@/components/ClinicHeader";
+import type { Me } from "@/components/ClinicHeader";
+import { BookVisitModal, CancelVisitModal, DoctorDetailsModal, MoveVisitModal, VisitDetailsModal } from "@/components/dashboard/modals";
+import { ASK_KEY } from "@/components/landing/ask";
 import { LiveSchedule } from "@/components/LiveSchedule";
-import { clinicDateLabel } from "@/lib/clinic";
+import { PatientShell } from "@/components/PatientShell";
 import { VoiceInput } from "@/components/VoiceInput";
+import { clinicDateLabel } from "@/lib/clinic";
 import { getJson, postJson, readEvents } from "@/lib/client";
-import type { Appointment, ChatMessage, Proposal } from "@/lib/types";
+import type { Appointment, ChatMessage, DoctorId, Proposal } from "@/lib/types";
 
 const EXAMPLES = [
   "Book me with the dentist on Wednesday at 5",
   "When is Dr. Amna free on Thursday?",
   "Kal Dr. Nadia se 11 baje milna hai",
 ];
-// Quick actions start the sentence; the patient finishes it in their own words.
-const ACTIONS = [
-  { icon: CalendarPlus, label: "Book a visit", text: "Book me with " },
-  { icon: ArrowRightLeft, label: "Move a visit", text: "Move my appointment to " },
-  { icon: X, label: "Cancel a visit", text: "Cancel my appointment" },
-  { icon: Search, label: "Find free times", text: "When is Dr. Nadia free on " },
-];
-const SECTIONS = [
-  { id: "assistant", icon: MessageCircle, label: "Assistant" },
-  { id: "appointments", icon: CalendarCheck, label: "My appointments" },
-  { id: "schedule", icon: CalendarClock, label: "Live schedule" },
-];
-const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+/** The one dialog that is open on this page, if any. */
+type Dialog =
+  | { type: "book"; doctorId?: DoctorId; date?: string; time?: string }
+  | { type: "move" | "cancel" | "details"; appointment: Appointment }
+  | { type: "doctor"; doctorId: DoctorId };
 
 export default function PatientPage() {
-  const [me, setMe] = useState<Me | null>(null);
+  return <PatientShell active="assistant">{(me) => <PatientHome me={me} />}</PatientShell>;
+}
+
+function PatientHome({ me }: { me: Me }) {
+  const [loaded, setLoaded] = useState(false);
+  const [dialog, setDialog] = useState<Dialog | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [changedIds, setChangedIds] = useState<string[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -43,14 +44,10 @@ export default function PatientPage() {
   const composer = useRef<HTMLTextAreaElement>(null);
   const busy = sending !== null || deciding;
 
+  // Starts a sentence that the patient finishes in their own words.
   function startMessage(text: string) {
     setInput(text);
-    goTo("assistant");
-    composer.current?.focus({ preventScroll: true });
-  }
-  function ask(text: string) {
-    goTo("assistant");
-    send(text);
+    composer.current?.focus();
   }
 
   const loadAppointments = useCallback(async (highlight = false) => {
@@ -66,17 +63,23 @@ export default function PatientPage() {
   }, []);
 
   useEffect(() => {
-    (async () => {
-      const profile = await getJson<Me>("/api/me");
-      if (profile.user.role !== "patient") return window.location.replace("/reception");
-      await Promise.all([loadAppointments(), loadChat()]);
-      setMe(profile);
-    })().catch((e: Error) => setError({ text: e.message }));
+    Promise.all([loadAppointments(), loadChat()])
+      .catch((e: Error) => setError({ text: e.message }))
+      .finally(() => setLoaded(true));
   }, [loadAppointments, loadChat]);
+
+  // A request typed on the landing page waits here. It is never sent by itself.
+  useEffect(() => {
+    const waiting = sessionStorage.getItem(ASK_KEY);
+    if (!waiting) return;
+    sessionStorage.removeItem(ASK_KEY);
+    setInput(waiting);
+    composer.current?.focus();
+  }, []);
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
-  }, [messages, steps, sending, error, me]);
+  }, [messages, steps, sending, error]);
 
   async function send(text: string) {
     text = text.trim();
@@ -110,35 +113,34 @@ export default function PatientPage() {
     }
   }
 
-  if (!me) return <main className="page-status" role="status">{error?.text ?? "Loading your appointments..."}</main>;
+  /** After a dialog has saved a change. The schedule reloads because the appointments changed. */
+  async function refresh() {
+    await Promise.all([loadAppointments(true), loadChat()]).catch((e: Error) => setError({ text: e.message }));
+  }
 
   const next = appointments[0];
-  const longDate = (date: string) => clinicDateLabel(date).split(" ").slice(1).join(" ");
+  const close = () => setDialog(null);
+  const visitFor = (type: Dialog["type"]) => (dialog && "appointment" in dialog && dialog.type === type ? dialog.appointment : null);
   return (
-    <div className="app">
-      <ClinicHeader me={me}>
-        <nav className="section-nav" aria-label="Sections">
-          {SECTIONS.map(({ id, icon: Icon, label }) => <button key={id} onClick={() => goTo(id)}><Icon size={18} aria-hidden /> {label}</button>)}
-        </nav>
-      </ClinicHeader>
-      <main className="dashboard">
-        <section className="welcome-strip">
-          <div>
-            <h1>Assalam o Alaikum, {me.user.name.split(" ")[0]}</h1>
-            <p>{next ? <>Your next visit is with <strong>{next.doctorName}</strong> on <strong>{clinicDateLabel(next.date)} at {next.time}</strong> ({daysUntil(next.date, me.clinicDate.iso).toLowerCase()}).</> : "You have no upcoming visits. When would you like to come in?"}</p>
-          </div>
-          <div className="quick-actions">
-            {ACTIONS.map(({ icon: Icon, label, text }) => <button key={label} onClick={() => startMessage(text)}><Icon size={20} aria-hidden /> {label}</button>)}
-          </div>
-        </section>
-        <section className="panel chat" id="assistant">
-          <div className="chat-head"><span><MessageCircle size={20} aria-hidden /></span><div><h2>Booking assistant</h2><small>English or Roman Urdu. You confirm every change.</small></div></div>
+    <>
+      <section className="greeting">
+        <div>
+          <h1>Assalam o Alaikum, {me.user.name.split(" ")[0]}</h1>
+          <p>{!loaded ? "Loading your appointments..." : next ? <>Next visit: <strong>{next.doctorName}, {clinicDateLabel(next.date)} at {next.time}</strong> ({daysUntil(next.date, me.clinicDate.iso).toLowerCase()})</> : "You have no upcoming visits."}</p>
+        </div>
+        <div className="quick-actions">
+          <button className="button small" onClick={() => setDialog({ type: "book" })}><CalendarPlus size={17} aria-hidden /> Book</button>
+          <button className="button quiet small" onClick={() => (next ? setDialog({ type: "move", appointment: next }) : startMessage("Move my appointment to "))}><ArrowRightLeft size={16} aria-hidden /> Move</button>
+          <button className="button quiet small" onClick={() => startMessage("When is Dr. Nadia free on ")}><Search size={16} aria-hidden /> Free times</button>
+        </div>
+      </section>
+      <div className="workspace">
+        <section className="chat" id="assistant" aria-label="Booking assistant">
           <div className="messages" ref={scroller} aria-live="polite">
-            {!messages.length && !sending && (
+            {loaded && !messages.length && !sending && (
               <div className="welcome">
-                <span className="welcome-icon"><MessageCircle size={30} aria-hidden /></span>
                 <h2>What do you need?</h2>
-                <p className="muted">Write it in your own words, or try one of these.</p>
+                <p className="muted">Write in English or Roman Urdu, or try one of these.</p>
                 <div className="examples">
                   {EXAMPLES.map((example) => <button key={example} onClick={() => send(example)}>{example} <ArrowRight size={17} aria-hidden /></button>)}
                 </div>
@@ -159,7 +161,7 @@ export default function PatientPage() {
           </div>
           <form className="composer" onSubmit={(e) => { e.preventDefault(); send(input); }}>
             <textarea ref={composer} aria-label="Your message" rows={1} maxLength={500} value={input}
-              placeholder="e.g. Move my appointment to Friday" onChange={(e) => setInput(e.target.value)}
+              placeholder="Type your message" onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(input); }
               }} />
@@ -168,18 +170,24 @@ export default function PatientPage() {
             <button className="button" disabled={busy || !input.trim()}><SendHorizontal size={18} aria-hidden /> Send</button>
           </form>
         </section>
-        <div className="side">
+        <aside className="side" id="appointments">
           <AppointmentList appointments={appointments} changedIds={changedIds} today={me.clinicDate.iso} busy={busy}
-            onMove={(a) => startMessage(`Move my ${a.doctorName} appointment on ${longDate(a.date)} to `)}
-            onCancel={(a) => ask(`Cancel my ${a.doctorName} appointment on ${longDate(a.date)} at ${a.time}`)} />
-          <section className="panel facts">
-            <div><ShieldCheck size={20} aria-hidden /><p><strong>Private to you.</strong> Other patients never see your visits.</p></div>
-            <div><Languages size={20} aria-hidden /><p><strong>Roman Urdu works too.</strong> Try &ldquo;parson&rdquo; or &ldquo;shaam 4 baje&rdquo;.</p></div>
-            <div className="emergency-fact"><Siren size={20} aria-hidden /><p><strong>Emergency?</strong> Do not book. Call <a href="tel:1122">1122</a>.</p></div>
-          </section>
-        </div>
-        <LiveSchedule version={appointments} onPick={(doctor, date, time) => ask(`Book ${doctor.name} on ${longDate(date)} at ${time}`)} />
-      </main>
-    </div>
+            onOpen={(appointment) => setDialog({ type: "details", appointment })}
+            onDoctor={({ doctorId }) => setDialog({ type: "doctor", doctorId })}
+            onMove={(appointment) => setDialog({ type: "move", appointment })}
+            onCancel={(appointment) => setDialog({ type: "cancel", appointment })} />
+          <p className="side-note">Only you can see your visits. In an emergency, do not book. Call <a href="tel:1122">1122</a>.</p>
+        </aside>
+      </div>
+      <LiveSchedule version={appointments} href="/patient/schedule"
+        onPick={(doctor, date, time) => setDialog({ type: "book", doctorId: doctor.id, date, time })} />
+
+      <BookVisitModal open={dialog?.type === "book"} initial={dialog?.type === "book" ? dialog : undefined} onClose={close} onDone={refresh} />
+      <MoveVisitModal appointment={visitFor("move")} onClose={close} onDone={refresh} />
+      <CancelVisitModal appointment={visitFor("cancel")} onClose={close} onDone={refresh} />
+      <VisitDetailsModal appointment={visitFor("details")} onClose={close}
+        onMove={(appointment) => setDialog({ type: "move", appointment })} onCancel={(appointment) => setDialog({ type: "cancel", appointment })} />
+      <DoctorDetailsModal doctorId={dialog?.type === "doctor" ? dialog.doctorId : null} onClose={close} onBook={(doctorId) => setDialog({ type: "book", doctorId })} />
+    </>
   );
 }

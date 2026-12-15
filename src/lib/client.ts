@@ -1,5 +1,9 @@
 // Small fetch helpers for the screens.
-import type { ChatEvent } from "./types";
+import type { ChatEvent, Slot } from "./types";
+
+export class RequestError extends Error {
+  constructor(message: string, public alternatives?: Slot[]) { super(message); }
+}
 
 const OFFLINE = "Could not reach the clinic. Please check your connection and try again.";
 
@@ -8,7 +12,7 @@ async function request(url: string, init?: RequestInit): Promise<Response> {
   if (response.status === 401 && url !== "/api/login") window.location.replace("/login");
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new Error(body?.error ?? "Something went wrong. Please try again.");
+    throw new RequestError(body?.error ?? "Something went wrong. Please try again.", body?.alternatives);
   }
   return response;
 }

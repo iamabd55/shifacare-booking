@@ -1,19 +1,23 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarClock, HeartPulse, Languages, LogIn, ShieldCheck, UserRound, UsersRound } from "lucide-react";
+import { ArrowLeft, ChevronDown, Eye, EyeOff } from "lucide-react";
+import { HeartMark, Logo } from "@/components/Logo";
 import { postJson } from "@/lib/client";
 import type { SessionUser } from "@/lib/types";
+import "./login.css";
 
+const DEMO_PASSWORD = "Demo123!";
 const DEMO_ACCOUNTS = [
-  ["reception@shifacare.example", "Reception"], ["bilal@shifacare.example", "Bilal Hassan"],
-  ["usama@shifacare.example", "Usama Tariq"], ["rabia@shifacare.example", "Rabia Anwar"],
-  ["hira@shifacare.example", "Hira Siddiqui"],
+  ["reception@shifacare.example", "Reception", "Front desk"], ["bilal@shifacare.example", "Bilal Hassan", "Patient"],
+  ["usama@shifacare.example", "Usama Tariq", "Patient"], ["rabia@shifacare.example", "Rabia Anwar", "Patient"],
+  ["hira@shifacare.example", "Hira Siddiqui", "Patient"],
 ];
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -31,31 +35,36 @@ export default function LoginPage() {
 
   return (
     <main className="login">
-      <section className="login-intro">
-        <Link href="/" className="brand"><HeartPulse size={28} aria-hidden /> ShifaCare <span>Family Clinic</span></Link>
-        <h1>Book your doctor the way you would say it.</h1>
-        <p>Ask in English or Roman Urdu. We check the real schedule, and nothing changes until you confirm.</p>
-        <ul>
-          <li><CalendarClock size={20} aria-hidden /> See real free times with all three doctors</li>
-          <li><Languages size={20} aria-hidden /> Write in English or Roman Urdu</li>
-          <li><ShieldCheck size={20} aria-hidden /> Your visits stay private to you</li>
-        </ul>
+      <section className="login-art">
+        <Link href="/" aria-label="ShifaCare home"><Logo size={30} /></Link>
+        <div className="login-heart" aria-hidden><HeartMark size={420} /></div>
+        <p>ShifaCare Family Clinic, Islamabad</p>
       </section>
-      <section className="panel login-card">
-        <h2>Log in</h2>
-        <form onSubmit={submit}>
-          <label>Email<input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-          <label>Password<input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="button" disabled={busy}><LogIn size={18} aria-hidden /> {busy ? "Logging in..." : "Log in"}</button>
-        </form>
-        <h3>Demo accounts</h3>
-        <div className="demo-accounts">
-          {DEMO_ACCOUNTS.map(([address, name]) => (
-            <button key={address} type="button" className={email === address ? "selected" : ""}
-              onClick={() => { setEmail(address); setPassword("Demo123!"); setError(""); }}>
-              {name === "Reception" ? <UsersRound size={18} aria-hidden /> : <UserRound size={18} aria-hidden />}<span>{name}<small>{name === "Reception" ? "Front desk" : "Patient"}</small></span></button>
-          ))}
+      <section className="login-side">
+        <div className="login-form">
+          <Link href="/" className="text-link"><ArrowLeft size={16} aria-hidden /> Back to home</Link>
+          <h1>Welcome back</h1>
+          <form onSubmit={submit}>
+            <label>Email<input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+            <label>Password
+              <span className="password">
+                <input type={visible ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <button type="button" aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible} onClick={() => setVisible(!visible)}>
+                  {visible ? <EyeOff size={19} aria-hidden /> : <Eye size={19} aria-hidden />}
+                </button>
+              </span>
+            </label>
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button className="button" disabled={busy}>{busy ? "Logging in..." : "Log in"}</button>
+          </form>
+          <details open>
+            <summary>Demo accounts <ChevronDown size={18} aria-hidden /></summary>
+            <p className="muted">Choose one to fill in the form, then log in.</p>
+            {DEMO_ACCOUNTS.map(([address, name, role]) => (
+              <button key={address} type="button" aria-pressed={email === address}
+                onClick={() => { setEmail(address); setPassword(DEMO_PASSWORD); setError(""); }}>{name}<small>{role}</small></button>
+            ))}
+          </details>
         </div>
       </section>
     </main>

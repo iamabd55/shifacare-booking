@@ -1,12 +1,13 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Activity, ArrowRightLeft, CalendarCheck, CalendarPlus, CalendarX2, RotateCcw, Users, X } from "lucide-react";
+import { ArrowRightLeft, CalendarPlus, Check, RotateCcw, X } from "lucide-react";
 import { ClinicHeader, type Me } from "@/components/ClinicHeader";
 import { DoctorIcon } from "@/components/doctors";
 import { LiveSchedule } from "@/components/LiveSchedule";
 import { getJson, postJson } from "@/lib/client";
 import { clinicDateLabel, shortDate } from "@/lib/clinic";
 import type { AdminAppointment, Change, Slot } from "@/lib/types";
+import "./reception.css";
 
 const DOCTORS = [["nadia", "Dr. Nadia Rehman"], ["kashif", "Dr. Kashif Mir"], ["amna", "Dr. Amna Farooq"]];
 const when = (slot: Slot | null) => (slot ? shortDate(slot.date, slot.time) : "");
@@ -72,26 +73,24 @@ export default function ReceptionPage() {
   const rows = all?.filter((row) => (!doctor || row.doctorId === doctor) && (!date || row.date === date));
   const booked = all?.filter((row) => row.status === "BOOKED") ?? [];
   const changes = (all ?? []).flatMap((row) => row.changes.map((change) => ({ ...change, row }))).sort((a, b) => b.at.localeCompare(a.at));
-  const tiles = [
-    { icon: CalendarCheck, label: "Booked visits", value: booked.length, tone: "green" },
-    { icon: Users, label: "Patients with a visit", value: new Set(booked.map((row) => row.patientName)).size, tone: "blue" },
-    { icon: ArrowRightLeft, label: "Times moved", value: changes.filter((c) => c.action === "RESCHEDULED").length, tone: "amber" },
-    { icon: CalendarX2, label: "Cancelled", value: changes.filter((c) => c.action === "CANCELLED").length, tone: "red" },
+  const totals = [
+    { label: "Booked visits", value: booked.length },
+    { label: "Patients with a visit", value: new Set(booked.map((row) => row.patientName)).size },
+    { label: "Times moved", value: changes.filter((c) => c.action === "RESCHEDULED").length },
+    { label: "Cancelled", value: changes.filter((c) => c.action === "CANCELLED").length },
   ];
   return (
     <div className="app">
       <ClinicHeader me={me} />
       <main className="reception">
         <div className="reception-head">
-          <div><h1>Front desk</h1><p className="muted">Every booking and change, updated automatically.</p></div>
+          <div><h1>Front desk</h1><p className="muted">Updates every 5 seconds</p></div>
+          <dl className="totals">
+            {totals.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd key={value}>{all ? value : "-"}</dd></div>)}
+          </dl>
           <button className="button danger" onClick={() => setAskReset(true)}><RotateCcw size={16} aria-hidden /> Reset demo data</button>
         </div>
-        <div className="tiles">
-          {tiles.map(({ icon: Icon, label, value, tone }) => (
-            <div key={label} className={`tile ${tone}`}><span><Icon size={22} aria-hidden /></span><div><strong key={value}>{all ? value : "-"}</strong><small>{label}</small></div></div>
-          ))}
-        </div>
-        {notice && <p className="notice" role="status">{notice}</p>}
+        {notice && <p className="notice" role="status"><Check size={18} aria-hidden /> {notice}</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="filters">
           <div className="chips" role="group" aria-label="Filter by doctor">
@@ -102,7 +101,7 @@ export default function ReceptionPage() {
           {(doctor || date) && <button className="button quiet" onClick={() => { setDoctor(""); setDate(""); }}>Clear filters</button>}
         </div>
         <div className="desk">
-        <div className="panel table-panel">
+        <div className="table-panel">
           {!rows ? <p className="muted" role="status">Loading appointments...</p> : rows.length === 0 ? <p className="muted">No appointments match.</p> : (
             <table>
               <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Change history</th></tr></thead>
@@ -110,10 +109,10 @@ export default function ReceptionPage() {
                 {rows.map((row) => (
                   <tr key={row.id} className={row.status === "CANCELLED" ? "cancelled" : ""}>
                     <td data-label="Patient"><strong>{row.patientName}</strong>{row.reason && <small>{row.reason}</small>}</td>
-                    <td data-label="Doctor"><div className="cell-doctor"><DoctorIcon id={row.doctorId} size={17} /><div>{row.doctorName}<small>{row.speciality}</small></div></div></td>
+                    <td data-label="Doctor"><div className="cell-doctor"><DoctorIcon id={row.doctorId} size={22} /><div>{row.doctorName}<small>{row.speciality}</small></div></div></td>
                     <td data-label="Date">{clinicDateLabel(row.date)}</td>
                     <td data-label="Time"><strong>{row.time}</strong></td>
-                    <td data-label="Status"><span className={`status ${row.status.toLowerCase()}`}>{row.status === "BOOKED" ? "Booked" : "Cancelled"}</span></td>
+                    <td data-label="Status"><span className={`status ${row.status.toLowerCase()}`}>{row.status === "BOOKED" ? <><Check size={16} aria-hidden /> Booked</> : <><X size={16} aria-hidden /> Cancelled</>}</span></td>
                     <td data-label="History" className="history">
                       {row.changes.length ? row.changes.map((change) => <div key={change.id}>{describe(change)}</div>) : <span className="muted">No changes</span>}
                     </td>
@@ -123,12 +122,12 @@ export default function ReceptionPage() {
             </table>
           )}
         </div>
-        <section className="panel activity">
-          <h2><Activity size={20} aria-hidden /> Recent activity</h2>
+        <section className="activity">
+          <h2>Recent activity</h2>
           {!changes.length && <div className="empty"><p>No changes yet.</p><small>New bookings, moves and cancellations appear here.</small></div>}
           <ul>{changes.slice(0, 7).map((change) => {
             const Icon = { BOOKED: CalendarPlus, RESCHEDULED: ArrowRightLeft, CANCELLED: X }[change.action];
-            return <li key={change.id} className={change.action.toLowerCase()}><span><Icon size={16} aria-hidden /></span><div><strong>{change.row.patientName}</strong><small>{change.row.doctorName}. {describe(change)}</small></div></li>;
+            return <li key={change.id}><Icon size={17} aria-hidden /><div><strong>{change.row.patientName}</strong><small>{change.row.doctorName}. {describe(change)}</small></div></li>;
           })}</ul>
         </section>
         </div>
@@ -137,7 +136,7 @@ export default function ReceptionPage() {
       </main>
       {askReset && (
         <div className="backdrop">
-          <div className="panel modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
             <h2 id="reset-title">Reset demo data?</h2>
             <p>This deletes all appointments and chats, then restores the three starting appointments.</p>
             <div className="row">

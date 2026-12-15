@@ -1,4 +1,5 @@
-import { ArrowRightLeft, CalendarCheck, CalendarX2, Clock, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowRightLeft, X } from "lucide-react";
 import { DoctorIcon } from "./doctors";
 import { clinicDateLabel } from "@/lib/clinic";
 import type { Appointment } from "@/lib/types";
@@ -9,20 +10,31 @@ export function daysUntil(date: string, today: string): string {
   return days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
 }
 
-export function AppointmentList({ appointments, changedIds, today, busy, onMove, onCancel }: {
+type OnVisit = (appointment: Appointment) => void;
+
+export function AppointmentList({ appointments, changedIds, today, busy, onOpen, onDoctor, onMove, onCancel }: {
   appointments: Appointment[]; changedIds: string[]; today: string; busy: boolean;
-  onMove: (a: Appointment) => void; onCancel: (a: Appointment) => void;
+  onOpen: OnVisit; onDoctor: OnVisit; onMove: OnVisit; onCancel: OnVisit;
 }) {
   return (
-    <section className="panel visits" id="appointments" aria-live="polite">
-      <h2><CalendarCheck size={21} aria-hidden /> My appointments {appointments.length > 0 && <span className="count">{appointments.length}</span>}</h2>
+    <section className="visits" aria-live="polite">
+      <div className="section-head">
+        <h2>My appointments</h2>
+        <Link className="text-link" href="/patient/appointments">See all <ArrowRight size={15} aria-hidden /></Link>
+      </div>
       {appointments.length === 0 && (
-        <div className="empty"><CalendarX2 size={30} aria-hidden /><p>No upcoming appointments.</p><small>Ask the assistant or pick a free time in the live schedule.</small></div>
+        <div className="empty visit"><p>No upcoming appointments.</p><small>Ask the assistant, or pick a free time in the live schedule.</small></div>
       )}
       {appointments.map((a) => (
-        <article key={a.id} className={`visit ${a.doctorId} ${changedIds.includes(a.id) ? "changed" : ""}`}>
-          <div className="visit-top"><DoctorIcon id={a.doctorId} /><div><strong>{a.doctorName}</strong><small>{a.speciality}{a.reason ? `. ${a.reason}` : ""}</small></div></div>
-          <div className="visit-when"><strong>{clinicDateLabel(a.date)}</strong><span><Clock size={16} aria-hidden /> {a.time}</span><em>{daysUntil(a.date, today)}</em></div>
+        <article key={`${a.id} ${a.date} ${a.time}`} className={`visit ${changedIds.includes(a.id) ? "changed" : ""}`}>
+          <button className="visit-open" aria-label={`Details of your visit on ${clinicDateLabel(a.date)} at ${a.time}`} onClick={() => onOpen(a)}>
+            <span className="visit-time"><b>{a.time}</b><em>{daysUntil(a.date, today)}</em></span>
+            <span className="visit-date">{clinicDateLabel(a.date)}</span>
+          </button>
+          <button className="visit-doctor" onClick={() => onDoctor(a)}>
+            <DoctorIcon id={a.doctorId} size={30} stroke={3} />
+            <span><strong>{a.doctorName}</strong><small>{a.speciality}{a.reason ? `. ${a.reason}` : ""}</small></span>
+          </button>
           <div className="row">
             <button className="button quiet small" disabled={busy} onClick={() => onMove(a)}><ArrowRightLeft size={15} aria-hidden /> Move</button>
             <button className="button quiet small" disabled={busy} onClick={() => onCancel(a)}><X size={15} aria-hidden /> Cancel visit</button>

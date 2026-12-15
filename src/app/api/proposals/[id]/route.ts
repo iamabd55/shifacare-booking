@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { handleDecision } from "@/lib/assistant/engine";
+import { retrySlots } from "@/lib/scheduling";
 import { requireUser } from "@/lib/auth";
 import { HttpError, respond } from "@/lib/http";
 
@@ -10,8 +11,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   return respond(async () => {
     const user = await requireUser("patient");
     const body = await request.json().catch(() => ({}));
-    const input = Input.safeParse({ id: (await params).id, decision: body.decision });
+    const input = Input.safeParse({ id: (await params).id, decision: body?.decision });
     if (!input.success) throw new HttpError(400, "That confirmation is not valid.");
-    return handleDecision(user, input.data.id, input.data.decision);
+    const { id, decision } = input.data;
+    const result = await handleDecision(user, id, decision);
+    if (decision === "confirm" && result.message.kind === "warning" && result.message.options?.length) {
+      return { ...result, alternatives: await retrySlots(user.id, id) };
+    }
+    return result;
   });
 }

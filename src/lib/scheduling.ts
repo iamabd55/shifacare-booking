@@ -1,5 +1,6 @@
 // Every schedule rule and every change to an appointment lives here. The AI never writes to the database.
 import { db, withTransaction } from "./db";
+import { HttpError } from "./http";
 import { CLINIC_NOW, SLOT_MINUTES, dateAt, dateTime, isPast, weekday } from "./clinic";
 import type {
   AdminAppointment, Appointment, Change, ChatMessage, ConfirmResult, Doctor, DoctorId,
@@ -25,7 +26,7 @@ export async function listDoctors(): Promise<Doctor[]> {
   return rows.map(toDoctor);
 }
 
-async function getDoctor(id: DoctorId): Promise<Doctor> {
+export async function getDoctor(id: DoctorId): Promise<Doctor> {
   const { rows } = await db().query("SELECT * FROM doctors WHERE id = $1", [id]);
   if (!rows[0]) throw new Error(`Unknown doctor: ${id}`);
   return toDoctor(rows[0]);
@@ -65,12 +66,12 @@ export async function checkSlot(
 }
 
 /** Free slots for each of the next `days` days on which the doctor has any. */
-async function freeDays(doctorId: DoctorId, from: string, days: number): Promise<{ date: string; times: string[] }[]> {
+async function freeDays(doctorId: DoctorId, from: string, days: number, patientId?: string): Promise<{ date: string; times: string[] }[]> {
   const doctor = await getDoctor(doctorId);
   const { rows } = await db().query(
     `SELECT ${local("start_at")} AS start FROM appointments
-     WHERE doctor_id = $1 AND status = 'BOOKED' AND start_at >= $2 AND start_at < $3`,
-    [doctorId, dateTime(from, "00:00"), dateTime(dateAt(days, from), "00:00")],
+     WHERE (doctor_id = $1 OR patient_id = $4) AND status = 'BOOKED' AND start_at >= $2 AND start_at < $3`,
+    [doctorId, dateTime(from, "00:00"), dateTime(dateAt(days, from), "00:00"), patientId ?? null],
   );
   const taken = new Set(rows.map((row) => row.start));
   return Array.from({ length: days }, (_, i) => dateAt(i, from))
@@ -87,10 +88,10 @@ export async function getAvailableSlots(doctorId: DoctorId, date: string): Promi
 
 /** Nearest free slots: the requested day first, otherwise spread over the next two working days. */
 export async function findAlternatives(
-  doctorId: DoctorId, date: string, time: string | null, limit = 3,
+  doctorId: DoctorId, date: string, time: string | null, limit = 3, patientId?: string,
 ): Promise<Slot[]> {
   const start = isPast(date, "23:59") ? dateAt(0) : date;
-  const days = await freeDays(doctorId, start, 21);
+  const days = await freeDays(doctorId, start, 21, patientId);
   const distance = (t: string) =>
     time ? Math.abs(Date.parse(dateTime(start, t)) - Date.parse(dateTime(start, time))) : 0;
   const perDay = days[0]?.date === date ? limit : Math.ceil(limit / 2);
@@ -158,15 +159,37 @@ export async function listAllAppointments(filter: { doctor?: string | null; date
      ORDER BY a.start_at, a.status, u.name`,
     [filter.doctor || null, filter.date || null],
   );
+  const changesOf = await loadChanges(rows.map((row) => row.id));
+  return rows.map((row) => ({ ...toAppointment(row), patientName: row.patient_name, changes: changesOf(row.id) }));
+}
+
+/** Only load history for IDs already visible to the caller. */
+async function loadChanges(ids: string[]) {
   const log = await db().query(
     `SELECT c.id, c.appointment_id, c.action, ${local("c.old_start")} AS old, ${local("c.new_start")} AS new,
             c.created_at, u.name || ' (' || u.role || ')' AS by
-     FROM change_log c JOIN users u ON u.id = c.by_user ORDER BY c.created_at`,
+     FROM change_log c JOIN users u ON u.id = c.by_user
+     WHERE c.appointment_id = ANY($1::uuid[]) ORDER BY c.created_at`, [ids],
   );
   const changesOf = (id: string): Change[] => log.rows.filter((row) => row.appointment_id === id).map((row) => ({
     id: row.id, action: row.action, old: toSlot(row.old), new: toSlot(row.new), by: row.by, at: row.created_at.toISOString(),
   }));
-  return rows.map((row) => ({ ...toAppointment(row), patientName: row.patient_name, changes: changesOf(row.id) }));
+  return changesOf;
+}
+
+export async function getMyVisits(patientId: string, appointmentId?: string) {
+  const { rows } = await db().query(
+    `SELECT ${APPOINTMENT_FIELDS} FROM appointments a JOIN doctors d ON d.id = a.doctor_id
+     WHERE a.patient_id = $1 AND ($2::uuid IS NULL OR a.id = $2) ORDER BY a.start_at`,
+    [patientId, appointmentId ?? null],
+  );
+  if (appointmentId && !rows.length) throw new HttpError(404, "Appointment not found.");
+  const changesOf = await loadChanges(rows.map((row) => row.id));
+  return rows.map((row) => {
+    const visit = toAppointment(row);
+    const canChange = visit.status === "BOOKED" && !isPast(visit.date, visit.time);
+    return { ...visit, canChange, changes: changesOf(visit.id) };
+  });
 }
 
 // ---------- Proposals: suggested, then confirmed ----------
@@ -202,6 +225,16 @@ export async function createProposal(patientId: string, p: NewProposal): Promise
     );
     return toProposal((await client.query(`${PROPOSAL_QUERY} WHERE p.id = $1`, [rows[0].id])).rows[0]);
   });
+}
+
+/** Structured choices for a failed confirmation, without parsing the assistant's text. */
+export async function retrySlots(patientId: string, proposalId: string) {
+  const { rows } = await db().query(
+    `${PROPOSAL_QUERY} WHERE p.patient_id = $1 AND p.id = $2`, [patientId, proposalId],
+  );
+  if (!rows.length) return [];
+  const { doctorId, target } = toProposal(rows[0]);
+  return target ? findAlternatives(doctorId, target.date, target.time, 3, patientId) : [];
 }
 
 export async function getPendingProposal(patientId: string): Promise<Proposal | null> {

@@ -1,0 +1,141 @@
+@keyframes enter {
+  from { opacity: 0; transform: translateY(var(--offset, 16px)); }
+}
+@keyframes shade { from { opacity: 0; } }
+
+.dialog {
+  margin: auto;
+  padding: 0;
+  width: min(480px, 94vw);
+  max-width: 100vw;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--black);
+  background: var(--white);
+}
+.dialog[open] { animation: enter 380ms var(--ease) backwards; }
+.dialog::backdrop { background: rgb(11 13 12 / 0.48); animation: shade 220ms var(--ease); }
+.sheet { display: grid; gap: 20px; padding: 26px 30px 30px; overflow-wrap: anywhere; }
+.sheet > header, .actions, .identity { display: flex; align-items: center; gap: 12px; }
+.sheet > header { justify-content: space-between; }
+.sheet > header button {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: var(--radius); margin-right: -10px;
+}
+.sheet h2 { font-size: 1.6rem; letter-spacing: -0.025em; line-height: 1.18; }
+.sheet h3 { font-size: 1.18rem; font-weight: 500; }
+.sheet h4 { font-weight: 500; margin-bottom: 6px; }
+.sheet small, .profile small { font-size: 0.9rem; }
+.current, .actions { border-top: 1px solid var(--line); padding-top: 18px; }
+.current { margin-top: 16px; }
+.actions { justify-content: flex-end; flex-wrap: wrap; }
+.newTime { font-weight: 500; color: var(--green-dark); }
+.newTime small { font-weight: 400; }
+.failure {
+  display: flex; gap: 10px; align-items: flex-start; padding: 14px;
+  background: var(--black); color: var(--white); border-radius: var(--radius);
+}
+.failure svg { margin-top: 2px; }
+.failure button { margin-left: auto; text-decoration: underline; text-underline-offset: 3px; }
+.rows { border-top: 1px solid var(--line); }
+.rows button {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 4px;
+  border-bottom: 1px solid var(--line); text-align: left; font-weight: 500;
+}
+.rows span { flex: 1; }
+.rows small { font-weight: 400; }
+.rows button > svg:last-child { color: var(--green); transition: transform 210ms var(--ease); }
+.times, .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.times button, .choices button {
+  min-height: 44px; border: 1px solid var(--line); border-radius: var(--radius);
+  color: var(--green-dark); padding: 8px 13px; font-variant-numeric: tabular-nums;
+  font-weight: 500; transition: transform 200ms var(--ease);
+}
+.times button { flex: 1 0 28%; }
+.choices li { width: fit-content; }
+.sheet .choices li { width: 100%; }
+.sheet .choices button { width: 100%; text-align: left; }
+.history { display: grid; gap: 12px; font-size: 0.94rem; }
+.history li { border-left: 2px solid var(--line); padding-left: 12px; }
+.history li:last-child { border-color: var(--green); }
+.history small { margin-top: 3px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .rows button:enabled:hover, .sheet > header button:enabled:hover { background: var(--green-tint); }
+  .rows button:enabled:hover > svg:last-child { transform: translateX(3px); }
+  .times button:hover, .choices button:hover {
+    background: var(--green-tint); border-color: var(--green); transform: translateY(-2px);
+  }
+}
+@media (max-width: 540px) {
+  .dialog {
+    --offset: 44px;
+    width: 100%; margin: auto 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .sheet { padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); gap: 18px; }
+  .actions button { flex: 1; padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open], .dialog::backdrop, .page, .page > * { animation: none; }
+  .rows button > svg, .times button, .choices button { transition: none; }
+}
+
+/* The three patient pages share a heading and an open, ruled layout. */
+.page { padding-top: clamp(32px, 5vw, 72px); min-width: 0; }
+.title {
+  display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between;
+  align-items: center; padding-bottom: clamp(26px, 4vw, 52px);
+}
+.title h1 { font-size: clamp(2.125rem, 4vw, 3.75rem); letter-spacing: -0.045em; }
+.page > :global(.schedule) { padding-top: 0; }
+.group { margin-bottom: 48px; }
+.group > h2 { font-size: 1.45rem; margin-bottom: 18px; }
+.group > p { padding: 24px 0; border-top: 1px solid var(--line); }
+.visit, .profile {
+  display: grid; gap: 20px; align-items: start; border-top: 1px solid var(--line);
+  padding: 28px 0; overflow-wrap: anywhere;
+}
+.visit { grid-template-columns: 1fr 1.4fr 0.65fr auto; }
+.visit h3, .doctorLink { font-size: 1.17rem; font-weight: 500; letter-spacing: -0.015em; }
+.doctorLink { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.time, .tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.time { gap: 6px; color: var(--muted); }
+.time svg { color: var(--green); }
+.tools { justify-content: flex-end; min-width: 275px; }
+.tools button:first-child { margin-right: 8px; }
+.log { grid-column: 1 / -1; }
+.log summary { width: fit-content; cursor: pointer; color: var(--green-dark); font-size: 0.94rem; }
+.log[open] summary { margin-bottom: 12px; }
+.profile {
+  grid-template-columns: 1.3fr 1fr 1.7fr auto;
+  padding: clamp(26px, 3.5vw, 52px) 0;
+}
+.profile h2 { font-size: clamp(1.35rem, 1.85vw, 1.75rem); line-height: 1.2; letter-spacing: -0.025em; }
+.profile > button { padding: 10px 0; }
+.profile .choices { margin-top: 6px; }
+.profile .choices button { font-size: 0.9rem; }
+@media (hover: hover) and (pointer: fine) {
+  .doctorLink:hover { text-decoration-color: var(--green); }
+}
+@media (max-width: 1100px) {
+  .profile { grid-template-columns: 1fr 1fr; align-items: center; }
+  .profile > button { justify-self: start; }
+}
+@media (max-width: 800px) {
+  .visit { grid-template-columns: 1fr auto; gap: 14px; }
+  .visit > span { grid-column: 2; grid-row: 1; }
+  .visit > div:nth-child(2), .tools { grid-column: 1 / -1; }
+  .tools { min-width: 0; justify-content: flex-start; }
+  .profile { grid-template-columns: 1fr; gap: 18px; }
+  .profile .choices button { padding: 8px 9px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page > * { animation: enter 680ms var(--ease) 80ms backwards; }
+  .page > .title { animation-duration: 780ms; animation-delay: 0s; }
+  .page > :nth-child(3) { animation-delay: 140ms; }
+  .page > :nth-child(4) { animation-delay: 200ms; }
+}

@@ -2,22 +2,22 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  border: 1px solid currentColor;
-  border-radius: 12px;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: white;
-  color: var(--teal);
+  color: var(--green);
 }
 .mic:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
-.mic:hover:not(:disabled) { background: var(--teal-soft); }
+.mic:hover:not(:disabled) { background: var(--green-tint); }
 .mic[aria-pressed="true"], .mic[aria-pressed="true"]:hover {
-  color: var(--red);
-  background: var(--red-soft);
+  color: var(--white);
+  background: var(--black);
 }
 .status {
   position: absolute;
@@ -28,11 +28,11 @@
   align-items: center;
   gap: 6px;
   padding: 3px 9px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   color: white;
-  background: var(--red);
+  background: var(--black);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -48,12 +48,12 @@
   background: white;
   border-radius: inherit;
   transform-origin: left;
-  transition: transform 80ms var(--ease-out);
+  transition: transform 80ms var(--ease);
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) {
   .spinner { animation: spin 900ms linear infinite; }
-  .mic { transition: transform 150ms var(--ease-out); }
+  .mic { transition: transform 150ms var(--ease); }
   .mic:active:not(:disabled) { transform: scale(.96); }
 }
 @media (prefers-reduced-motion: reduce) {

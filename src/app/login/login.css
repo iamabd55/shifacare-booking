@@ -1,0 +1,25 @@
+.login { min-height: 100dvh; display: grid; grid-template-columns: 1fr 1fr; }
+.login-art { display: flex; flex-direction: column; justify-content: space-between; padding: 28px 40px; background: var(--green); color: var(--white); overflow: hidden; }
+/* On green, the heart is white and its heartbeat line is green. */
+.login-art svg { color: var(--white); } .login-art svg path:last-child { stroke: var(--green); }
+.login-heart { display: grid; place-items: center; animation: arrive 900ms var(--ease) backwards; }
+.login-heart svg { width: min(62%, 52vh); height: auto; animation: heartbeat 3.2s ease-in-out 1s infinite; }
+.login-heart path:last-child { stroke-width: 1.8; stroke-dasharray: 60; animation: pulse-line 3.2s var(--ease) 1s infinite; }
+@keyframes arrive { from { opacity: 0; transform: scale(0.82) rotate(-8deg); } }
+@keyframes heartbeat { 0%, 24%, 100% { transform: scale(1); } 8% { transform: scale(1.045); } 14% { transform: scale(1); } 19% { transform: scale(1.025); } }
+@keyframes pulse-line { 0% { stroke-dashoffset: 60; } 45%, 100% { stroke-dashoffset: 0; } }
+.login-side { display: grid; place-items: center; padding: 28px 24px; }
+.login-form { width: 100%; max-width: 384px; }
+.login-form > * { animation: rise 500ms var(--ease) backwards; } .login-form > :nth-child(2) { animation-delay: 50ms; } .login-form > :nth-child(3) { animation-delay: 100ms; } .login-form > :nth-child(4) { animation-delay: 150ms; }
+.login-form h1 { margin: 20px 0 22px; font-size: 2.5rem; letter-spacing: -0.04em; }
+.login-form form { display: grid; gap: 16px; } .login-form input { width: 100%; min-height: 48px; } .login-form form > .button { min-height: 50px; margin-top: 4px; }
+.password { position: relative; display: block; } .password input { padding-right: 50px; } .password button { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); }
+.login-form details { margin-top: 26px; border-top: 1px solid var(--line); }
+.login-form summary { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 4px; font-weight: 500; cursor: pointer; list-style: none; } .login-form summary::-webkit-details-marker { display: none; } .login-form summary svg { transition: transform 200ms var(--ease); } .login-form details[open] summary svg { transform: rotate(180deg); }
+.login-form details p { margin-bottom: 8px; font-size: 0.875rem; }
+.login-form details button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; padding: 0 10px; border-top: 1px solid var(--line); text-align: left; transition: background-color 180ms ease; } .login-form details [aria-pressed="true"] { background: var(--green); color: var(--white); } .login-form details [aria-pressed="true"] small { color: inherit; }
+@media (hover: hover) and (pointer: fine) { .login-form details button:hover:not([aria-pressed="true"]) { background: var(--green-tint); } .password button:hover { color: var(--black); } }
+@media (max-width: 900px) {
+  .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; } .login-art { flex-direction: row; align-items: center; padding: 14px 20px; } .login-art p { display: none; }
+  .login-heart svg { width: 44px; } .login-side { place-items: start center; padding: 22px 20px 32px; } .login-form h1 { font-size: 2.125rem; margin: 14px 0 18px; }
+}
