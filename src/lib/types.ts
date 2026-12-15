@@ -55,3 +55,7 @@ export type ChatEvent =
   | { type: "progress"; text: string }
   | { type: "message"; message: ChatMessage; appointmentsChanged: boolean }
   | { type: "error"; error: string };
+
+export type SlotStatus = "free" | "booked" | "mine" | "past";
+export interface ScheduleDay { date: string; slots: Record<DoctorId, { time: string; status: SlotStatus }[]> }
+export interface Schedule { doctors: Doctor[]; days: ScheduleDay[] }

@@ -97,3 +97,13 @@ test("alternatives are real free slots", async () => {
   assert.deepEqual([...new Set(dentist.map((x) => x.date))], ["2026-12-16", "2026-12-18"]);
   assert.ok(!dentist.some((x) => x.date === "2026-12-16" && x.time === "16:00"));
 });
+
+test("the live schedule hides who booked a slot", async () => {
+  const { days } = await s.getSchedule(ids.bilal);
+  const at = (date: string, doctor: "nadia" | "kashif", time: string) =>
+    days.find((d) => d.date === date)!.slots[doctor].find((x) => x.time === time);
+  assert.deepEqual(at("2026-12-17", "nadia", "11:00"), { time: "11:00", status: "mine" });
+  assert.deepEqual(at("2026-12-16", "kashif", "16:00"), { time: "16:00", status: "booked" });
+  assert.equal(at("2026-12-18", "nadia", "11:00")?.status, "free");
+  assert.equal(days.find((d) => d.date === "2026-12-19")!.slots.nadia.length, 0);
+});

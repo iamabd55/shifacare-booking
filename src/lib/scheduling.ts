@@ -3,7 +3,7 @@ import { db, withTransaction } from "./db";
 import { CLINIC_NOW, SLOT_MINUTES, dateAt, dateTime, isPast, weekday } from "./clinic";
 import type {
   AdminAppointment, Appointment, Change, ChatMessage, ConfirmResult, Doctor, DoctorId,
-  NewChatMessage, NewProposal, Proposal, Slot, SlotCheck, SlotProblem,
+  NewChatMessage, NewProposal, Proposal, Schedule, ScheduleDay, Slot, SlotCheck, SlotProblem,
 } from "./types";
 
 type Row = Record<string, any>;
@@ -103,6 +103,30 @@ export async function findAlternatives(
     if (picked.length >= limit) break;
   }
   return picked.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+}
+
+/** Every slot for the coming days. Says only "booked" for other people's slots, never who booked them. */
+export async function getSchedule(userId: string, length = 8): Promise<Schedule> {
+  const doctors = await listDoctors();
+  const { rows } = await db().query(
+    `SELECT doctor_id, patient_id, ${local("start_at")} AS start FROM appointments
+     WHERE status = 'BOOKED' AND start_at >= $1 AND start_at < $2`,
+    [dateTime(dateAt(0), "00:00"), dateTime(dateAt(length), "00:00")],
+  );
+  const owner = new Map(rows.map((row) => [`${row.doctor_id} ${row.start}`, row.patient_id]));
+  const statusOf = (doctor: Doctor, date: string, time: string) => {
+    const bookedBy = owner.get(`${doctor.id} ${date} ${time}`);
+    if (bookedBy) return bookedBy === userId ? "mine" : "booked";
+    return isPast(date, time) ? "past" : "free";
+  };
+  const days = Array.from({ length }, (_, i) => dateAt(i)).map((date) => ({
+    date,
+    slots: Object.fromEntries(doctors.map((doctor) => [
+      doctor.id,
+      doctor.weekdays.includes(weekday(date)) ? slotTimes(doctor).map((time) => ({ time, status: statusOf(doctor, date, time) })) : [],
+    ])) as ScheduleDay["slots"],
+  }));
+  return { doctors, days };
 }
 
 // ---------- Appointments ----------

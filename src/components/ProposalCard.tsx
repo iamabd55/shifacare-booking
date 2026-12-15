@@ -1,4 +1,5 @@
-import { ArrowRight, Check, CircleHelp, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
+import { DoctorIcon } from "./doctors";
 import { shortDate } from "@/lib/clinic";
 import type { Proposal, Slot } from "@/lib/types";
 
@@ -17,8 +18,7 @@ export function ProposalCard({ proposal, busy, onDecide }: {
   return (
     <div className={`proposal ${status === "PENDING" ? "pending" : ""}`}>
       <div className="proposal-title">
-        {status === "PENDING" && <CircleHelp size={18} aria-hidden />}
-        {TITLES[action]} <span>{proposal.doctorName}</span>
+        <DoctorIcon id={proposal.doctorId} size={17} /> {TITLES[action]} <span>{proposal.doctorName}</span>
       </div>
       <div className="proposal-times">
         {current && <div className={action === "book" ? "" : "old"}><small>Current</small>{when(current)}</div>}
