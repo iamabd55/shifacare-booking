@@ -22,9 +22,6 @@ export async function login(email: string, password: string): Promise<SessionUse
   if (!row || !(await bcrypt.compare(password, row.password_hash))) {
     throw new HttpError(401, "Email or password is incorrect.");
   }
-  if (row.role === "doctor") {
-    throw new HttpError(403, "The doctor screen is not available in this version. Please use a patient or reception account.");
-  }
 
   const user: SessionUser = { id: row.id, name: row.name, email: row.email, role: row.role };
   const token = await new SignJWT({ ...user })

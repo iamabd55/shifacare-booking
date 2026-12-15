@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ChevronDown, Eye, EyeOff } from "lucide-react";
 import { HeartMark, Logo } from "@/components/Logo";
-import { postJson } from "@/lib/client";
+import { HOME, postJson } from "@/lib/client";
 import type { SessionUser } from "@/lib/types";
 import "./login.css";
 
@@ -12,6 +12,8 @@ const DEMO_ACCOUNTS = [
   ["reception@shifacare.example", "Reception", "Front desk"], ["bilal@shifacare.example", "Bilal Hassan", "Patient"],
   ["usama@shifacare.example", "Usama Tariq", "Patient"], ["rabia@shifacare.example", "Rabia Anwar", "Patient"],
   ["hira@shifacare.example", "Hira Siddiqui", "Patient"],
+  ["nadia@shifacare.example", "Dr. Nadia Rehman", "Doctor"], ["kashif@shifacare.example", "Dr. Kashif Mir", "Doctor"],
+  ["amna@shifacare.example", "Dr. Amna Farooq", "Doctor"],
 ];
 
 export default function LoginPage() {
@@ -26,7 +28,7 @@ export default function LoginPage() {
     setBusy(true); setError("");
     try {
       const { user } = await postJson<{ user: SessionUser }>("/api/login", { email, password });
-      window.location.href = user.role === "reception" ? "/reception" : "/patient";
+      window.location.href = HOME[user.role];
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);

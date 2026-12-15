@@ -163,6 +163,14 @@ export async function listAllAppointments(filter: { doctor?: string | null; date
   return rows.map((row) => ({ ...toAppointment(row), patientName: row.patient_name, changes: changesOf(row.id) }));
 }
 
+/** Doctor only: the visits booked with the doctor this login belongs to. */
+export async function listDoctorAppointments(userId: string): Promise<AdminAppointment[]> {
+  const { rows: [row] } = await db().query("SELECT doctor_id FROM users WHERE id = $1 AND role = 'doctor'", [userId]);
+  // Without this check an unlinked login would reach the unfiltered list.
+  if (!row?.doctor_id) throw new HttpError(403, "This login is not linked to a doctor.");
+  return listAllAppointments({ doctor: row.doctor_id });
+}
+
 /** Only load history for IDs already visible to the caller. */
 async function loadChanges(ids: string[]) {
   const log = await db().query(

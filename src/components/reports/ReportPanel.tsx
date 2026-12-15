@@ -7,7 +7,8 @@ import { clinicDateLabel } from "@/lib/clinic";
 import type { AppointmentReport, ReportAnalysis } from "@/lib/reports";
 import styles from "./reports.module.css";
 
-export function ReportPanel() {
+/** `version` changes when the page knows a visit changed, so the figures stay current. */
+export function ReportPanel({ version }: { version?: unknown }) {
   const heading = useId();
   const note = useId();
   const [report, setReport] = useState<AppointmentReport | null>(null);
@@ -21,11 +22,11 @@ export function ReportPanel() {
   useEffect(() => {
     let active = true;
     getJson<AppointmentReport>("/api/reports").then(
-      (data) => { if (active) setReport(data); },
+      (data) => { if (active) { setReport(data); setLoadError(""); } },
       (error) => { if (active) setLoadError(error.message); },
     );
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt, version]);
 
   async function analyse(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

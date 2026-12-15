@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CLINIC_NOW, CLINIC_TODAY, CLINIC_TZ, SLOT_MINUTES, dateAt, dateTime, weekday } from "./clinic";
 import { db, withTransaction } from "./db";
+import { HttpError } from "./http";
 import type { AdminAppointment, Change, Doctor, Role, SessionUser, Slot } from "./types";
 
 interface Counts {
@@ -98,6 +99,7 @@ function visitCounts(visits: AdminAppointment[], doctors: Doctor[]) {
 
 /** Visit details are scoped. Clinic availability is aggregated without owners for both roles. */
 export async function getReport(user: SessionUser): Promise<AppointmentReport> {
+  if (user.role === "doctor") throw new HttpError(403, "Reports are for patients and reception.");
   const patientId = user.role === "reception" ? null : user.id;
   const dates = clinicDays();
   return withTransaction(async (client) => {

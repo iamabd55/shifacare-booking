@@ -4,7 +4,8 @@ import { ArrowRightLeft, CalendarPlus, Check, RotateCcw, X } from "lucide-react"
 import { ClinicHeader, type Me } from "@/components/ClinicHeader";
 import { DoctorIcon } from "@/components/doctors";
 import { LiveSchedule } from "@/components/LiveSchedule";
-import { getJson, postJson } from "@/lib/client";
+import { ReportPanel } from "@/components/reports/ReportPanel";
+import { getJson, HOME, postJson } from "@/lib/client";
 import { clinicDateLabel, shortDate } from "@/lib/clinic";
 import type { AdminAppointment, Change, Slot } from "@/lib/types";
 import "./reception.css";
@@ -39,7 +40,7 @@ export default function ReceptionPage() {
 
   useEffect(() => {
     getJson<Me>("/api/me").then((profile) => {
-      if (profile.user.role !== "reception") window.location.replace("/patient");
+      if (profile.user.role !== "reception") window.location.replace(HOME[profile.user.role]);
       else setMe(profile);
     }).catch((e: Error) => setError(e.message));
   }, []);
@@ -79,6 +80,7 @@ export default function ReceptionPage() {
     { label: "Times moved", value: changes.filter((c) => c.action === "RESCHEDULED").length },
     { label: "Cancelled", value: changes.filter((c) => c.action === "CANCELLED").length },
   ];
+  const version = all?.map((row) => `${row.id}${row.status}${row.date}${row.time}`).join();
   return (
     <div className="app">
       <ClinicHeader me={me} />
@@ -131,8 +133,9 @@ export default function ReceptionPage() {
           })}</ul>
         </section>
         </div>
-        <LiveSchedule version={all?.map((row) => `${row.id}${row.status}${row.date}${row.time}`).join()}
+        <LiveSchedule version={version}
           nameAt={(id, day, time) => booked.find((row) => row.doctorId === id && row.date === day && row.time === time)?.patientName} />
+        <ReportPanel version={version} />
       </main>
       {askReset && (
         <div className="backdrop">

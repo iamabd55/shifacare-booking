@@ -170,3 +170,17 @@ test("manual review rejects invalid, identical, busy and closed slots", async ()
   });
   await seed.resetDemo();
 });
+
+test("a doctor sees only their own patients, and other logins see nothing", async () => {
+  const visits = await s.listDoctorAppointments(ids.nadia);
+  assert.deepEqual(visits.map((v) => `${v.patientName} ${v.doctorId}`), ["Bilal Hassan nadia"]);
+  for (const who of ["bilal", "reception"]) {
+    await assert.rejects(s.listDoctorAppointments(ids[who]), { status: 403 });
+  }
+  await database.db().query("UPDATE users SET doctor_id = NULL WHERE id = $1", [ids.amna]);
+  try {
+    await assert.rejects(s.listDoctorAppointments(ids.amna), { status: 403 });
+  } finally {
+    await seed.seedAccounts();
+  }
+});

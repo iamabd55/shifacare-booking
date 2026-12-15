@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CalendarPlus, Clock3 } from "lucide-react";
+import { ArrowRight, CalendarPlus, Clock3, QrCode } from "lucide-react";
 import { PatientShell } from "@/components/PatientShell";
 import {
   BookVisitModal, CancelVisitModal, DoctorDetailsModal, MoveVisitModal, VisitDetailsModal,
 } from "@/components/dashboard/modals";
 import { Failure, History, useResource, type VisitRecord } from "@/components/dashboard/shared";
+import { PassModal } from "@/components/passes/PassModal";
+import { ReportPanel } from "@/components/reports/ReportPanel";
 import styles from "@/components/dashboard/dashboard.module.css";
 import { clinicDateLabel, SLOT_MINUTES } from "@/lib/clinic";
 import type { Appointment, DoctorId } from "@/lib/types";
@@ -14,7 +16,7 @@ import type { Appointment, DoctorId } from "@/lib/types";
 type View =
   | { kind: "book"; doctorId?: DoctorId }
   | { kind: "doctor"; doctorId: DoctorId }
-  | { kind: "details" | "move" | "cancel"; visit: Appointment };
+  | { kind: "details" | "move" | "cancel" | "pass"; visit: Appointment };
 
 function Appointments() {
   const { data, error, reload } = useResource<{ appointments: VisitRecord[] }>("/api/appointments?scope=all");
@@ -22,6 +24,7 @@ function Appointments() {
   const close = () => setView(null);
   const move = (visit: Appointment) => setView({ kind: "move", visit });
   const cancel = (visit: Appointment) => setView({ kind: "cancel", visit });
+  const pass = (visit: Appointment) => setView({ kind: "pass", visit });
   const appointments = data?.appointments ?? [];
 
   function group(title: string, visits: VisitRecord[], empty: string) {
@@ -50,6 +53,7 @@ function Appointments() {
                 Details <ArrowRight size={16} aria-hidden />
               </button>
               {visit.canChange && <>
+                <button className="button quiet small" onClick={() => pass(visit)}><QrCode size={16} aria-hidden />Pass</button>
                 <button className="button quiet small" onClick={() => move(visit)}>Move</button>
                 <button className="button quiet small" onClick={() => cancel(visit)}>Cancel visit</button>
               </>}
@@ -78,9 +82,11 @@ function Appointments() {
         <>
           {group("Upcoming", appointments.filter((a) => a.canChange), "You have no upcoming appointments.")}
           {group("Past or cancelled", appointments.filter((a) => !a.canChange).reverse(), "No past or cancelled visits.")}
+          <ReportPanel version={data} />
         </>
       )}
-      <VisitDetailsModal appointment={view?.kind === "details" ? view.visit : null} onClose={close} onMove={move} onCancel={cancel} />
+      <VisitDetailsModal appointment={view?.kind === "details" ? view.visit : null} onClose={close} onMove={move} onCancel={cancel} onPass={pass} />
+      <PassModal appointment={view?.kind === "pass" ? view.visit : null} onClose={close} />
       <DoctorDetailsModal doctorId={view?.kind === "doctor" ? view.doctorId : null} onClose={close}
         onBook={(doctorId) => setView({ kind: "book", doctorId })} />
       <BookVisitModal open={view?.kind === "book"} initial={view?.kind === "book" ? { doctorId: view.doctorId } : undefined}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowRightLeft, X } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, QrCode, X } from "lucide-react";
 import { DoctorIcon } from "./doctors";
 import { clinicDateLabel } from "@/lib/clinic";
 import type { Appointment } from "@/lib/types";
@@ -12,9 +12,9 @@ export function daysUntil(date: string, today: string): string {
 
 type OnVisit = (appointment: Appointment) => void;
 
-export function AppointmentList({ appointments, changedIds, today, busy, onOpen, onDoctor, onMove, onCancel }: {
+export function AppointmentList({ appointments, changedIds, today, busy, onOpen, onDoctor, onMove, onCancel, onPass }: {
   appointments: Appointment[]; changedIds: string[]; today: string; busy: boolean;
-  onOpen: OnVisit; onDoctor: OnVisit; onMove: OnVisit; onCancel: OnVisit;
+  onOpen: OnVisit; onDoctor: OnVisit; onMove: OnVisit; onCancel: OnVisit; onPass: OnVisit;
 }) {
   return (
     <section className="visits" aria-live="polite">
@@ -38,6 +38,7 @@ export function AppointmentList({ appointments, changedIds, today, busy, onOpen,
           <div className="row">
             <button className="button quiet small" disabled={busy} onClick={() => onMove(a)}><ArrowRightLeft size={15} aria-hidden /> Move</button>
             <button className="button quiet small" disabled={busy} onClick={() => onCancel(a)}><X size={15} aria-hidden /> Cancel visit</button>
+            <button className="button quiet small" onClick={() => onPass(a)}><QrCode size={15} aria-hidden /> Pass</button>
           </div>
         </article>
       ))}

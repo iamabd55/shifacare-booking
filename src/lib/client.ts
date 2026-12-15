@@ -1,5 +1,8 @@
 // Small fetch helpers for the screens.
-import type { ChatEvent, Slot } from "./types";
+import type { ChatEvent, Role, Slot } from "./types";
+
+/** Where each kind of user lands after login, or when they open a page that is not theirs. */
+export const HOME: Record<Role, string> = { patient: "/patient", reception: "/reception", doctor: "/doctor" };
 
 export class RequestError extends Error {
   constructor(message: string, public alternatives?: Slot[]) { super(message); }

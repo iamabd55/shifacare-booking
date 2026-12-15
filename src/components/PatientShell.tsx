@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarCheck, CalendarClock, MessageCircle, Stethoscope } from "lucide-react";
 import { ClinicHeader, type Me } from "./ClinicHeader";
-import { getJson } from "@/lib/client";
+import { getJson, HOME } from "@/lib/client";
 
 const LINKS = [
   { id: "assistant", href: "/patient", icon: MessageCircle, label: "Assistant" },
@@ -25,7 +25,7 @@ export function PatientShell({ active, children }: {
 
   useEffect(() => {
     getJson<Me>("/api/me").then((profile) => {
-      if (profile.user.role !== "patient") window.location.replace("/reception");
+      if (profile.user.role !== "patient") window.location.replace(HOME[profile.user.role]);
       else setMe((known = profile));
     }).catch((e: Error) => setError(e.message));
   }, []);

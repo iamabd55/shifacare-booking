@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS doctors (
   opens      time NOT NULL,
   closes     time NOT NULL
 );
+-- Links a doctor's login to their schedule. Empty for patients and reception.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS doctor_id text UNIQUE REFERENCES doctors(id);
 
 CREATE TABLE IF NOT EXISTS appointments (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),

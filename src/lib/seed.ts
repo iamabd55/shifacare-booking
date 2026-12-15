@@ -9,9 +9,9 @@ const USERS = [
   ["Usama Tariq", "usama@shifacare.example", "patient"],
   ["Rabia Anwar", "rabia@shifacare.example", "patient"],
   ["Hira Siddiqui", "hira@shifacare.example", "patient"],
-  ["Dr. Nadia Rehman", "nadia@shifacare.example", "doctor"],
-  ["Dr. Kashif Mir", "kashif@shifacare.example", "doctor"],
-  ["Dr. Amna Farooq", "amna@shifacare.example", "doctor"],
+  ["Dr. Nadia Rehman", "nadia@shifacare.example", "doctor", "nadia"],
+  ["Dr. Kashif Mir", "kashif@shifacare.example", "doctor", "kashif"],
+  ["Dr. Amna Farooq", "amna@shifacare.example", "doctor", "amna"],
 ];
 const DOCTORS = [
   ["nadia", "Dr. Nadia Rehman", "General Physician", [1, 2, 3, 4, 5], "10:00", "13:00"],
@@ -26,19 +26,19 @@ const APPOINTMENTS = [
 
 /** Accounts and doctors. Safe to run again. */
 export async function seedAccounts(): Promise<void> {
-  const hash = await bcrypt.hash(PASSWORD, 10);
-  for (const [name, email, role] of USERS) {
-    await db().query(
-      `INSERT INTO users (name, email, role, password_hash) VALUES ($1, $2, $3, $4)
-       ON CONFLICT (email) DO UPDATE SET name = $1, role = $3, password_hash = $4`,
-      [name, email, role, hash],
-    );
-  }
   for (const doctor of DOCTORS) {
     await db().query(
       `INSERT INTO doctors (id, name, speciality, weekdays, opens, closes) VALUES ($1, $2, $3, $4, $5, $6)
        ON CONFLICT (id) DO UPDATE SET name = $2, speciality = $3, weekdays = $4, opens = $5, closes = $6`,
       doctor,
+    );
+  }
+  const hash = await bcrypt.hash(PASSWORD, 10);
+  for (const [name, email, role, doctorId = null] of USERS) {
+    await db().query(
+      `INSERT INTO users (name, email, role, password_hash, doctor_id) VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (email) DO UPDATE SET name = $1, role = $3, password_hash = $4, doctor_id = $5`,
+      [name, email, role, hash, doctorId],
     );
   }
 }

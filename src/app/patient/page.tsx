@@ -7,6 +7,7 @@ import type { Me } from "@/components/ClinicHeader";
 import { BookVisitModal, CancelVisitModal, DoctorDetailsModal, MoveVisitModal, VisitDetailsModal } from "@/components/dashboard/modals";
 import { ASK_KEY } from "@/components/landing/ask";
 import { LiveSchedule } from "@/components/LiveSchedule";
+import { PassModal } from "@/components/passes/PassModal";
 import { PatientShell } from "@/components/PatientShell";
 import { VoiceInput } from "@/components/VoiceInput";
 import { clinicDateLabel } from "@/lib/clinic";
@@ -22,7 +23,7 @@ const EXAMPLES = [
 /** The one dialog that is open on this page, if any. */
 type Dialog =
   | { type: "book"; doctorId?: DoctorId; date?: string; time?: string }
-  | { type: "move" | "cancel" | "details"; appointment: Appointment }
+  | { type: "move" | "cancel" | "details" | "pass"; appointment: Appointment }
   | { type: "doctor"; doctorId: DoctorId };
 
 export default function PatientPage() {
@@ -175,7 +176,8 @@ function PatientHome({ me }: { me: Me }) {
             onOpen={(appointment) => setDialog({ type: "details", appointment })}
             onDoctor={({ doctorId }) => setDialog({ type: "doctor", doctorId })}
             onMove={(appointment) => setDialog({ type: "move", appointment })}
-            onCancel={(appointment) => setDialog({ type: "cancel", appointment })} />
+            onCancel={(appointment) => setDialog({ type: "cancel", appointment })}
+            onPass={(appointment) => setDialog({ type: "pass", appointment })} />
           <p className="side-note">Only you can see your visits. In an emergency, do not book. Call <a href="tel:1122">1122</a>.</p>
         </aside>
       </div>
@@ -186,7 +188,9 @@ function PatientHome({ me }: { me: Me }) {
       <MoveVisitModal appointment={visitFor("move")} onClose={close} onDone={refresh} />
       <CancelVisitModal appointment={visitFor("cancel")} onClose={close} onDone={refresh} />
       <VisitDetailsModal appointment={visitFor("details")} onClose={close}
-        onMove={(appointment) => setDialog({ type: "move", appointment })} onCancel={(appointment) => setDialog({ type: "cancel", appointment })} />
+        onMove={(appointment) => setDialog({ type: "move", appointment })} onCancel={(appointment) => setDialog({ type: "cancel", appointment })}
+        onPass={(appointment) => setDialog({ type: "pass", appointment })} />
+      <PassModal appointment={visitFor("pass")} onClose={close} />
       <DoctorDetailsModal doctorId={dialog?.type === "doctor" ? dialog.doctorId : null} onClose={close} onBook={(doctorId) => setDialog({ type: "book", doctorId })} />
     </>
   );

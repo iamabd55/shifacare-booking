@@ -146,6 +146,7 @@ describe("local database report scope", () => {
     assert.equal(foreign.patientName, other.name);
     assert.equal(foreign.changes[0].action, "CANCELLED");
     assert.equal((await getReport(empty)).visits.length, 0);
+    await assert.rejects(getReport({ ...own, role: "doctor" }), { status: 403 });
 
     const slots = report.figures.slots;
     assert.equal(slots.days.length, 8);

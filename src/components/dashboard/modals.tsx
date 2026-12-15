@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, CalendarPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarPlus, QrCode } from "lucide-react";
 import { DoctorIcon } from "@/components/doctors";
 import { clinicDateLabel, fullDate, SLOT_MINUTES } from "@/lib/clinic";
 import type { Appointment, DoctorId, Schedule, Slot } from "@/lib/types";
@@ -17,6 +17,7 @@ type Visit = { appointment: Appointment | null };
 type Details = Close & Visit & {
   onMove: (appointment: Appointment) => void;
   onCancel: (appointment: Appointment) => void;
+  onPass: (appointment: Appointment) => void;
 };
 type DoctorDetails = Close & { doctorId: DoctorId | null; onBook: (doctorId: DoctorId) => void };
 
@@ -118,7 +119,7 @@ export function VisitDetailsModal({ appointment, ...props }: Details) {
   return appointment ? <VisitDetails key={appointment.id} id={appointment.id} {...props} /> : null;
 }
 
-function VisitDetails({ id, onClose, onMove, onCancel }: Omit<Details, "appointment"> & { id: string }) {
+function VisitDetails({ id, onClose, onMove, onCancel, onPass }: Omit<Details, "appointment"> & { id: string }) {
   const { data, error, reload } = useResource<{ appointment: VisitRecord }>(`/api/appointments/${id}`);
   const visit = data?.appointment;
   return (
@@ -137,6 +138,7 @@ function VisitDetails({ id, onClose, onMove, onCancel }: Omit<Details, "appointm
           <div><h4>Change history</h4><History changes={visit.changes} /></div>
           {visit.canChange && <div className={styles.actions}>
             <button className="button quiet" onClick={() => onCancel(visit)}>Cancel visit</button>
+            <button className="button quiet" onClick={() => onPass(visit)}><QrCode size={18} aria-hidden />Pass</button>
             <button className="button" onClick={() => onMove(visit)}>Move visit</button>
           </div>}
         </>

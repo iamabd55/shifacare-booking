@@ -1,4 +1,4 @@
-export type Role = "patient" | "reception";
+export type Role = "patient" | "reception" | "doctor";
 export type DoctorId = "nadia" | "kashif" | "amna";
 export type Language = "en" | "roman-urdu";
 export type Action = "book" | "reschedule" | "cancel";
