@@ -3,7 +3,7 @@
   max-height: calc(100dvh - 28px);
   margin: auto;
   padding: 0;
-  overflow: auto;
+  overflow: hidden auto;
   color: var(--black);
   background: var(--white);
   border: 1px solid var(--line);

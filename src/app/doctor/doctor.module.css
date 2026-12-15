@@ -1,0 +1,59 @@
+/* Doctor's screen: one open, ruled page. Every section shares the same two columns,
+   "when" on the left and "who" on the right, so the eye can run straight down. */
+.page { --columns: minmax(0, 5fr) minmax(0, 7fr); --gap: 40px; overflow-wrap: anywhere; }
+.page [role="alert"] { margin-bottom: 24px; }
+.page [role="alert"] button, .status [role="alert"] button { flex: none; min-height: 44px; margin-block: -10px; padding: 0 6px; }
+.status { padding: 20px; }
+
+.title { display: grid; grid-template-columns: var(--columns); gap: 8px var(--gap); align-items: end; padding: clamp(28px, 4vw, 56px) 0 clamp(20px, 2.5vw, 32px); }
+.title h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -0.035em; }
+
+/* Next visit: the time is the largest thing on the page, readable from across a desk. */
+.next { display: grid; grid-template-columns: var(--columns); gap: 28px var(--gap); padding: 24px 0 clamp(40px, 5vw, 72px); border-top: 1px solid var(--black); }
+.bigTime { margin: 14px 0 12px -0.04em; font-size: clamp(5rem, 12vw, 9.5rem); font-weight: 500; line-height: 0.9; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; color: var(--green); }
+.soon { font-size: 1.375rem; font-weight: 500; letter-spacing: -0.015em; }
+.person h3 { margin-bottom: 8px; font-size: clamp(1.75rem, 3.4vw, 3rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.035em; }
+.person > p { font-size: 1.125rem; }
+.reason { max-width: 62ch; margin-top: 24px; font-size: 1.125rem; }
+.reason small { margin-bottom: 2px; font-size: 0.875rem; }
+.empty { padding: 24px 0 clamp(40px, 5vw, 72px); border-top: 1px solid var(--black); }
+.empty h2 { margin-bottom: 6px; font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1.1; letter-spacing: -0.035em; }
+
+/* The visits after it, grouped by day */
+.later { padding-bottom: 48px; }
+.later > h2 { padding-bottom: 14px; }
+.none { padding: 18px 0; border-top: 1px solid var(--line); color: var(--muted); }
+.day { display: grid; grid-template-columns: var(--columns); gap: 0 var(--gap); border-top: 1px solid var(--line); }
+.day > h3 { padding: 18px 0; font-size: 1.0625rem; font-weight: 500; }
+.visit { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 16px; padding: 18px 0; }
+.visit + .visit { border-top: 1px solid var(--line); }
+.time { font-size: 1.375rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.visit h4 { font-size: 1.1875rem; font-weight: 500; line-height: 1.4; }
+.visit p.muted, .old p.muted { max-width: 62ch; }
+
+/* Past or cancelled: closed until asked for, and marked in words */
+.old { border-top: 1px solid var(--line); }
+.old > summary { width: fit-content; padding: 14px 0; color: var(--muted); cursor: pointer; }
+.old > ul > li { display: grid; grid-template-columns: var(--columns); gap: 4px var(--gap); padding: 16px 0; border-top: 1px solid var(--line); color: var(--muted); }
+.old h3 { font-weight: 500; }
+.struck { text-decoration: line-through; }
+
+.log { margin-top: 4px; }
+.log summary { width: fit-content; padding: 11px 0; color: var(--green-dark); font-size: 0.9375rem; cursor: pointer; }
+.log[open] summary { margin-bottom: 4px; }
+.person .log { margin-top: 12px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .log summary:hover, .old > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .old > summary:hover { color: var(--black); }
+}
+@media (max-width: 760px) {
+  .title, .next, .day, .old > ul > li { grid-template-columns: minmax(0, 1fr); }
+  .day > h3 { padding-bottom: 0; }
+  .visit { grid-template-columns: 4rem minmax(0, 1fr); gap: 12px; padding: 14px 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .next, .empty { animation: enter 680ms var(--ease) backwards; }
+  .later { animation: enter 680ms var(--ease) 80ms backwards; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(16px); } }
