@@ -5,8 +5,9 @@
   --teal: #0b5d59; --teal-dark: #084744; --teal-soft: #e4f0ee;
   --amber: #8a5300; --amber-soft: #fff6e3; --amber-line: #e5bf74;
   --red: #a12622; --red-soft: #fdeeec; --green: #1f6b45; --green-soft: #e8f5ed;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
-body { background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--font-figtree), system-ui, -apple-system, "Segoe UI", sans-serif; }
 h1 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
 h2 { display: flex; align-items: center; gap: 8px; font-size: 1.0625rem; font-weight: 700; }
 small { display: block; font-size: 0.8125rem; color: var(--muted); }
@@ -25,6 +26,12 @@ button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: 0.6;
 .button.danger:hover:not(:disabled) { background: var(--red-soft); }
 input, select, textarea { border: 1px solid #a9bab6; border-radius: 9px; background: white; padding: 9px 12px; color: var(--ink); }
 label { display: grid; gap: 5px; font-size: 0.875rem; font-weight: 600; } label > * { font-weight: 400; font-size: 1rem; }
+
+/* Short, quiet motion on working screens: it confirms a press or shows what just arrived. */
+.button, .options button, .demo-accounts button { transition: transform 160ms var(--ease-out), background-color 150ms ease; }
+.button:active:not(:disabled), .options button:active:not(:disabled), .demo-accounts button:active { transform: scale(0.97); }
+.bubble, .modal, .notice { transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out); }
+@starting-style { .bubble, .notice { opacity: 0; transform: translateY(8px); } .modal { opacity: 0; transform: scale(0.96); } }
 
 /* Header */
 .app { min-height: 100dvh; display: flex; flex-direction: column; }

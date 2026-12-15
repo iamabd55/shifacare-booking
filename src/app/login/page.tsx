@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { HeartPulse } from "lucide-react";
 import { postJson } from "@/lib/client";
@@ -31,7 +32,7 @@ export default function LoginPage() {
   return (
     <main className="login">
       <section className="login-intro">
-        <div className="brand"><HeartPulse size={28} aria-hidden /> ShifaCare <span>Family Clinic</span></div>
+        <Link href="/" className="brand"><HeartPulse size={28} aria-hidden /> ShifaCare <span>Family Clinic</span></Link>
         <h1>Book your doctor the way you would say it.</h1>
         <p>Ask in English or Roman Urdu. We check the real schedule, and nothing changes until you confirm.</p>
         <p className="muted">Islamabad. Open Monday to Friday.</p>
