@@ -130,6 +130,7 @@
   .visit > span { grid-column: 2; grid-row: 1; }
   .visit > div:nth-child(2), .tools { grid-column: 1 / -1; }
   .tools { min-width: 0; justify-content: flex-start; }
+  .tools button, .doctorLink { min-height: 44px; }
   .profile { grid-template-columns: 1fr; gap: 18px; }
   .profile .choices button { padding: 8px 9px; }
 }

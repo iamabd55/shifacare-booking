@@ -74,7 +74,7 @@
 .story-times span { display: grid; place-items: center; height: 58px; border: 1px solid var(--green); border-radius: 6px; color: var(--green-dark); font-size: 1.25rem; font-variant-numeric: tabular-nums; transition: opacity 500ms var(--ease), transform 600ms var(--ease), background-color 350ms ease, color 350ms ease; }
 .story-times span:nth-child(2) { transition-delay: 60ms; } .story-times span:nth-child(3) { transition-delay: 120ms; } .story-times span:nth-child(4) { transition-delay: 180ms; }
 .story-done { display: flex; align-items: center; gap: 18px; padding-top: 24px; border-top: 1px solid var(--black); }
-.story-done > span { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--green); color: var(--white); transition: transform 600ms var(--ease) 120ms; }
+.story-done > span { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--green); color: var(--white); transition: transform 600ms var(--ease) 120ms; }
 .story-done p { font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.02em; } .story-done small { margin-top: 4px; font-size: 1rem; letter-spacing: 0; }
 .story-sticky [data-stage="0"] .story-message { transform: translateY(70px); }
 [data-stage="0"] .story-week { opacity: 0.25; transform: translateY(110px); }
@@ -143,6 +143,13 @@
   .story { display: block; padding-top: 24px; } .story-sticky { display: none; } .story-phone { display: block; margin-top: 30px; } .story-stage { min-height: 0; padding: 36px 0; opacity: 1; } .story-stage h2, .story-stage.active h2 { transform: none; color: var(--green); } .story-stage p { margin-top: 12px; } .story-picture { gap: 20px; } .story-phone p { margin: 0; }
   .story-phone [data-stage="0"] > :not(.story-message), .story-phone [data-stage="1"] > :is(.story-message, .story-done), .story-phone [data-stage="2"] > :not(.story-done) { display: none; } .story-message { justify-content: flex-start; } .story-times span { height: 48px; font-size: 1.0625rem; }
   .doctors, .why { grid-template-columns: minmax(0, 1fr); } .doctor-name i { display: none; } .doctor-detail { border-top: 1px solid var(--line); padding-top: 28px; } .doctor-detail .doctor-drawing { width: 130px; height: 130px; }
+  .doctors .active :is(.doctor-name, .doctor-facts) { transform: none; } .why-item button { padding-right: 6px; }
+  .l-nav .l-login { display: flex; align-items: center; min-height: 44px; } .l-login::after { bottom: 8px; } .l-footer nav a { padding: 5px 0; }
   .why { min-height: 0; gap: 28px; } .why-picture { min-height: 345px; } .why-times li { min-height: 62px; }
   .l-footer { grid-template-columns: 1fr 1fr; } .l-footer > :first-child { grid-column: 1 / -1; }
+}
+/* Phones: the examples need the full width, so the button goes below them. */
+@media (max-width: 560px) {
+  .ask-box { flex-direction: column; align-items: stretch; } .ask-box > div { flex: none; }
+  .story-message span, .line { max-width: 88%; } .story-done p { font-size: 1.375rem; } .doctor-week { gap: 12px; }
 }

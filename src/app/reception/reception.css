@@ -21,6 +21,6 @@
 @media (hover: hover) and (pointer: fine) { .chips button:hover:not([aria-pressed="true"]) { border-color: var(--black); } .reception tbody tr:hover td { background: var(--green-tint); } }
 @media (max-width: 1180px) { .desk { grid-template-columns: minmax(0, 1fr); } .table-panel { padding: 0; } .activity { border-left: 0; padding: 28px 0 0; } .totals { gap: 22px; padding-left: 24px; } }
 @media (max-width: 900px) {
-  .reception { padding: 0 16px 48px; } .reception-head { flex-wrap: wrap; } .totals { order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0; border: 0; } .totals dt { max-width: none; } .reception-head .button { margin-left: auto; }
+  .reception { padding: 0 16px 48px; } .reception-head { flex-wrap: wrap; gap: 16px 12px; } .reception-head > :first-child { flex: 1; min-width: 0; } .totals { order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0; border: 0; } .totals dt { max-width: none; } .reception-head .button { margin-left: auto; padding: 0 14px; } .chips button, .filters input { min-height: 44px; }
   .reception thead { display: none; } .reception tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); } .reception td, .reception td.history { display: grid; grid-template-columns: 76px 1fr; padding: 3px 0; border: 0; white-space: normal; } .reception td::before { content: attr(data-label); grid-row: span 4; color: var(--muted); font-size: 0.8125rem; } .reception td > * { grid-column: 2; justify-self: start; }
 }

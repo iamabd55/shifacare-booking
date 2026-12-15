@@ -200,13 +200,22 @@ button.slot:active { transform: scale(0.96); }
   .topbar { gap: 0 10px; height: auto; min-height: 56px; padding: 8px 16px; position: static; }
   .topbar-end { gap: 10px; } .topbar-user { padding-left: 10px; } .clinic-date { font-size: 0.8125rem; } .topbar-user > div { display: none; }
   .app-nav { position: fixed; z-index: 30; inset: auto 0 0; justify-content: space-around; gap: 0; background: var(--white); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
-  .app-nav a { flex: 1; flex-direction: column; gap: 2px; padding: 5px 2px; font-size: 0.75rem; } .app-nav svg { display: block; } .app-nav a::after { display: none; }
+  .app-nav a { flex: 1; min-width: 0; flex-direction: column; gap: 2px; padding: 5px 2px; font-size: 0.75rem; } .app-nav svg { display: block; } .app-nav a::after { display: none; }
   .shell-main { padding: 0 16px 96px; }
   .greeting { padding: 14px 0; } .quick-actions { width: 100%; } .quick-actions .button { flex: 1; padding: 0 8px; }
-  .workspace { display: block; height: auto; } .chat { height: max(400px, calc(100dvh - 290px)); padding: 0; }
+  .workspace { display: block; height: auto; } .chat { height: max(330px, calc(100dvh - 290px)); padding: 0; }
   .side { overflow: visible; padding: 22px 0; border-left: 0; border-top: 1px solid var(--line); }
   .doctor-tabs { gap: 24px; } .schedule-days { grid-template-columns: repeat(8, 120px); }
+  .text-link { min-height: 44px; } .section-head { align-items: center; }
 }
+/* Phones: the logo, clinic date and Log out must fit on one line. */
+@media (max-width: 480px) {
+  .topbar .brand { gap: 6px; font-size: 1.0625rem; } .topbar-end { gap: 8px; } .topbar-user { padding-left: 0; border-left: 0; }
+  .topbar-user .button { min-height: 44px; padding: 0 11px; } .topbar-user .button svg, .composer .button svg { display: none; }
+  .composer { gap: 8px; } .composer textarea { padding: 11px 12px; } .composer .button { padding: 0 15px; }
+  .backdrop { padding: 16px; } .modal { padding: 22px 20px; }
+}
+@media (max-width: 350px) { .app-nav a { font-size: 0.6875rem; letter-spacing: -0.02em; padding: 5px 0; } .topbar { padding: 8px 12px; } .topbar .brand svg { display: none; } .quick-actions .button svg { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
